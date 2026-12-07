@@ -1,3 +1,4 @@
+import { SWIRL_CIRCLE_OPTIONS, type SwirlCircles } from '../engine/timeline'
 import type { BreathRatio } from '../engine/types'
 import { DEFAULT_LANG, isLang, type Lang } from '../i18n/translate'
 
@@ -16,6 +17,8 @@ export interface Settings {
   readonly lang: Lang
   readonly ratio: BreathRatio
   readonly cycles: number
+  /** 百會 circles each way in 小周天. */
+  readonly swirlCircles: SwirlCircles
   readonly sound: boolean
   readonly voice: boolean
   readonly chineseVoice: ChineseVoice
@@ -33,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lang: DEFAULT_LANG,
   ratio: { inhale: 4, hold: 0, exhale: 6 },
   cycles: 9,
+  swirlCircles: 3,
   sound: true,
   voice: false,
   chineseVoice: 'yue',
@@ -64,6 +68,7 @@ export function parseSettings(raw: unknown): Settings {
       exhale: clampInt(r.exhale, LIMITS.breathMin, LIMITS.breathMax, d.ratio.exhale),
     },
     cycles: clampInt(raw.cycles, LIMITS.cyclesMin, LIMITS.cyclesMax, d.cycles),
+    swirlCircles: SWIRL_CIRCLE_OPTIONS.find((n) => n === raw.swirlCircles) ?? d.swirlCircles,
     sound: bool(raw.sound, d.sound),
     voice: bool(raw.voice, d.voice),
     chineseVoice: raw.chineseVoice === 'cmn' || raw.chineseVoice === 'yue' ? raw.chineseVoice : d.chineseVoice,

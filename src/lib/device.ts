@@ -32,6 +32,10 @@ const TONES: Record<Phase, readonly Tone[]> = {
   ],
   inhale: [{ from: 330, to: 440, secs: 1.4, gain: 0.12 }], // rising
   hold: [{ from: 523, to: 523, secs: 0.9, gain: 0.08 }],
+  circle: [
+    { from: 523, to: 523, secs: 1.6, gain: 0.07 },
+    { from: 784, to: 784, secs: 1.2, gain: 0.03 },
+  ],
   exhale: [{ from: 392, to: 262, secs: 1.8, gain: 0.12 }], // falling
 }
 
@@ -58,6 +62,7 @@ const VIBRATION: Record<Phase, number[]> = {
   prepare: [60],
   inhale: [40],
   hold: [20, 60, 20],
+  circle: [20, 40, 20, 40, 20],
   exhale: [80],
   close: [60, 80, 60],
 }

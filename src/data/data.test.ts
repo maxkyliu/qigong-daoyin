@@ -14,8 +14,10 @@ describe('routine data', () => {
     ids.forEach((id) => expect(ACUPOINTS.has(id), id).toBe(true))
   })
 
-  test('小周天 rises on inhale and descends on exhale, ending where it began', () => {
-    const [rise, , descend] = ROUTINES[0].cycle
+  test('小周天: rise on inhale, brief hold, 百會 swirl with natural breath, descend on exhale', () => {
+    const [rise, hold, swirl, descend] = ROUTINES[0].cycle
+    expect(hold).toMatchObject({ phase: 'hold', points: ['baihui'] })
+    expect(swirl).toMatchObject({ phase: 'circle', points: ['baihui'], swirl: true })
     expect(rise.phase).toBe('inhale')
     expect(rise.points.at(-1)).toBe('baihui')
     expect(descend.phase).toBe('exhale')

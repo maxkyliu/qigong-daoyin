@@ -1,6 +1,13 @@
 import type { BreathRatio, Routine, RoutineStep, Timeline, TimelineSample, TimelineSegment } from './types'
 
-export function stepDuration(step: RoutineStep, ratio: BreathRatio): number {
+/** Pace of one 百會 circle, slow enough to follow with the mind. */
+export const SECS_PER_CIRCLE = 1.2
+
+/** Circles each way for the 百會 swirl (spec §2.2: 3 / 6 / 9). */
+export const SWIRL_CIRCLE_OPTIONS = [3, 6, 9] as const
+export type SwirlCircles = (typeof SWIRL_CIRCLE_OPTIONS)[number]
+
+export function stepDuration(step: RoutineStep, ratio: BreathRatio, swirlCircles: SwirlCircles = 3): number {
   if (step.fixedSecs !== undefined) return step.fixedSecs
   switch (step.phase) {
     case 'inhale':
@@ -9,6 +16,9 @@ export function stepDuration(step: RoutineStep, ratio: BreathRatio): number {
       return ratio.hold
     case 'exhale':
       return ratio.exhale
+    case 'circle':
+      // clockwise, then the same number counter-clockwise
+      return Math.round(swirlCircles * 2 * SECS_PER_CIRCLE * 10) / 10
     default:
       return ratio.inhale + ratio.exhale
   }
@@ -21,7 +31,7 @@ function validate(ratio: BreathRatio, cycles: number): void {
 }
 
 /** Lays out prepare → N × cycle → close as contiguous segments. Zero-length steps are dropped. */
-export function buildTimeline(routine: Routine, ratio: BreathRatio, cycles: number): Timeline {
+export function buildTimeline(routine: Routine, ratio: BreathRatio, cycles: number, swirlCircles: SwirlCircles = 3): Timeline {
   validate(ratio, cycles)
 
   const ordered: ReadonlyArray<{ step: RoutineStep; cycle: number }> = [
@@ -31,7 +41,7 @@ export function buildTimeline(routine: Routine, ratio: BreathRatio, cycles: numb
   ]
 
   const segments = ordered
-    .map((o) => ({ ...o, duration: stepDuration(o.step, ratio) }))
+    .map((o) => ({ ...o, duration: stepDuration(o.step, ratio, swirlCircles) }))
     .filter((o) => o.duration > 0)
     .reduce<TimelineSegment[]>((acc, o) => {
       const prev = acc.at(-1)

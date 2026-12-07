@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { RATIO_PRESETS } from '../data/routines'
+import { SWIRL_CIRCLE_OPTIONS } from '../engine/timeline'
 import type { BreathRatio } from '../engine/types'
 import { useI18n } from '../i18n/I18nProvider'
 import type { Lang, MessageKey } from '../i18n/translate'
@@ -78,6 +79,25 @@ export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenPro
         {stepper('settings.hold', settings.ratio.hold, 0, LIMITS.holdMax, (v) => setRatio({ hold: v }))}
         {stepper('settings.exhale', settings.ratio.exhale, LIMITS.breathMin, LIMITS.breathMax, (v) => setRatio({ exhale: v }))}
         {stepper('settings.cycles', settings.cycles, LIMITS.cyclesMin, LIMITS.cyclesMax, (v) => update({ cycles: v }))}
+      </section>
+
+      <section className="settings-group">
+        <h2 id="swirl-label">{t('settings.swirl')}</h2>
+        <div className="segmented" role="radiogroup" aria-labelledby="swirl-label">
+          {SWIRL_CIRCLE_OPTIONS.map((n) => (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={settings.swirlCircles === n}
+              className={settings.swirlCircles === n ? 'on' : ''}
+              onClick={() => update({ swirlCircles: n })}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <p className="muted small">{t('settings.swirlHint')}</p>
       </section>
 
       <section className="settings-group">

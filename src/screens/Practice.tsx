@@ -44,7 +44,7 @@ interface CoarseState {
 
 export function Practice({ routine, settings, onFinish, onExit }: PracticeProps) {
   const { t, lang } = useI18n()
-  const timeline = useMemo(() => buildTimeline(routine, settings.ratio, settings.cycles), [routine, settings])
+  const timeline = useMemo(() => buildTimeline(routine, settings.ratio, settings.cycles, settings.swirlCircles), [routine, settings])
   const flow = useRef<FlowHandle>(null)
   const [coarse, setCoarse] = useState<CoarseState>({ segmentIndex: 0, secondsLeft: 0 })
   const [pointId, setPointId] = useState<string | null>(null)
@@ -141,14 +141,20 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
           isBridgeActive={isActive && segment.step.bridge === true}
           isGroundingActive={isDizzy}
         >
-          <FlowLayer ref={flow} routine={routine} reducedMotion={reducedMotion} onPointReached={handlePoint} />
+          <FlowLayer
+            ref={flow}
+            routine={routine}
+            swirlTurns={settings.swirlCircles}
+            reducedMotion={reducedMotion}
+            onPointReached={handlePoint}
+          />
         </BodyFigure>
         {isActive && segment.step.bridge && <p className="bridge-badge">{t('practice.bridge')}</p>}
         <BreathDial phase={phase} secondsLeft={coarse.secondsLeft} isActive={isActive} duration={segment.duration} />
       </section>
 
       <section className="practice__caption" aria-live="polite">
-        {isActive ? <p>{t(segment.step.captionKey as MessageKey)}</p> : <p className="muted">{t('practice.ready')}</p>}
+        {isActive ? <p>{t(segment.step.captionKey as MessageKey, { n: settings.swirlCircles })}</p> : <p className="muted">{t('practice.ready')}</p>}
         {isActive && pointId && <PointCard id={pointId} />}
       </section>
 

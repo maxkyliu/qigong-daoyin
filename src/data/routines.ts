@@ -24,8 +24,15 @@ export const XIAO_ZHOU_TIAN: Routine = {
       captionKey: 'step.rise',
     },
     {
-      id: 'swirl',
+      id: 'hold',
       phase: 'hold',
+      points: ['baihui'],
+      color: 'yang',
+      captionKey: 'step.hold',
+    },
+    {
+      id: 'swirl',
+      phase: 'circle',
       points: ['baihui'],
       color: 'yang',
       swirl: true,

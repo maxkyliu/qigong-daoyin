@@ -1,4 +1,5 @@
-export type Phase = 'prepare' | 'inhale' | 'hold' | 'exhale' | 'close'
+/** `circle`: the 百會 swirl, done with soft natural breathing after the brief hold. */
+export type Phase = 'prepare' | 'inhale' | 'hold' | 'circle' | 'exhale' | 'close'
 
 /** Colour family of the flow: yang = rising amber/gold, yin = descending jade/teal. */
 export type FlowColor = 'yang' | 'yin' | 'neutral'
@@ -16,7 +17,7 @@ export interface RoutineStep {
   /** Acupoint ids the flow travels through, in order. One id = a stationary focus. */
   readonly points: readonly string[]
   readonly color: FlowColor
-  /** Swirl around the last point (CW in the first half, CCW in the second). */
+  /** Swirl around the last point: N circles clockwise, then N counter-clockwise (N from settings). */
   readonly swirl?: boolean
   /** Show the 搭鵲橋 (tongue touching palate) bridge as active. */
   readonly bridge?: boolean

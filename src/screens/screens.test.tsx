@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { COURSES, XIAO_ZHOU_TIAN } from '../data/routines'
@@ -87,6 +87,15 @@ describe('SettingsScreen', () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ voice: true }))
   })
 
+  test('百會 circles can be set to 3, 6 or 9', () => {
+    const onChange = vi.fn()
+    renderIn(<SettingsScreen settings={DEFAULT_SETTINGS} onChange={onChange} onBack={vi.fn()} />, 'en')
+    const group = screen.getByRole('radiogroup', { name: 'Baihui circles (each way)' })
+    expect(within(group).getByRole('radio', { name: '3' })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(group).getByRole('radio', { name: '9' }))
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ swirlCircles: 9 }))
+  })
+
   test('with voice on in Chinese, the voice can switch between Cantonese and Mandarin', () => {
     const onChange = vi.fn()
     renderIn(<SettingsScreen settings={{ ...DEFAULT_SETTINGS, voice: true }} onChange={onChange} onBack={vi.fn()} />)
@@ -116,6 +125,10 @@ describe('Practice', () => {
     act(() => vi.advanceTimersByTime(13_000)) // past the 12 s preparation into the first inhale
     expect(screen.getByText('Inhale')).toBeInTheDocument()
     expect(screen.getByText('Cycle 1 / 9')).toBeInTheDocument()
+
+    act(() => vi.advanceTimersByTime(4_000)) // no hold in 4-0-6: straight into the Baihui swirl
+    expect(screen.getByText('Circle')).toBeInTheDocument()
+    expect(screen.getByText(/at Baihui 3 times clockwise, then 3 times counter-clockwise/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
     expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()

@@ -693,6 +693,21 @@ a {
   transform: scale(1);
 }
 
+.breath-dial--circle .breath-dial__ring {
+  border-color: var(--gold);
+  border-style: dashed;
+  transform: scale(0.9);
+  animation: dial-turn 2.4s linear infinite;
+}
+
+@keyframes dial-turn {
+  to { transform: scale(0.9) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breath-dial--circle .breath-dial__ring { animation: none; }
+}
+
 .breath-dial--exhale .breath-dial__ring {
   border-color: var(--jade);
   transform: scale(0.7);

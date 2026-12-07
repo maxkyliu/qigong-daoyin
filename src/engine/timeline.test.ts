@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { XIAO_ZHOU_TIAN } from '../data/routines'
 import { buildTimeline, sampleTimeline, stepDuration } from './timeline'
 import type { Routine, RoutineStep } from './types'
 
@@ -30,6 +31,28 @@ describe('stepDuration', () => {
 
   test('fixedSecs overrides the ratio', () => {
     expect(stepDuration(step('i', 'inhale', { fixedSecs: 9 }), { inhale: 4, hold: 2, exhale: 6 })).toBe(9)
+  })
+})
+
+describe('百會 swirl', () => {
+  test('lasts 3 / 6 / 9 circles each way at 1.2 s a circle, whatever the hold', () => {
+    const swirl = step('s', 'circle')
+    const ratio = { inhale: 4, hold: 0, exhale: 6 }
+    expect(stepDuration(swirl, ratio)).toBe(7.2)
+    expect(stepDuration(swirl, ratio, 6)).toBe(14.4)
+    expect(stepDuration(swirl, ratio, 9)).toBe(21.6)
+  })
+
+  test('小周天 keeps the swirl even with no hold; the hold step drops out', () => {
+    const tl = buildTimeline(XIAO_ZHOU_TIAN, { inhale: 4, hold: 0, exhale: 6 }, 1, 9)
+    const phases = tl.segments.map((s) => s.step.phase)
+    expect(phases).toEqual(['prepare', 'inhale', 'circle', 'exhale', 'close'])
+    expect(tl.segments[2].duration).toBe(21.6)
+  })
+
+  test('with a hold, the brief hold comes before the swirl', () => {
+    const tl = buildTimeline(XIAO_ZHOU_TIAN, { inhale: 4, hold: 2, exhale: 6 }, 1)
+    expect(tl.segments.map((s) => s.step.phase)).toEqual(['prepare', 'inhale', 'hold', 'circle', 'exhale', 'close'])
   })
 })
 

@@ -19,6 +19,7 @@ export const en: Record<MessageKey, string> = {
   'phase.prepare': 'Prepare',
   'phase.inhale': 'Inhale',
   'phase.hold': 'Hold',
+  'phase.circle': 'Circle',
   'phase.exhale': 'Exhale',
   'phase.close': 'Close',
 
@@ -26,7 +27,8 @@ export const en: Record<MessageKey, string> = {
     'Relax, rest the tongue on the palate, hands in the Zi-Wu mudra in front of Guanyuan. Clear the mind and sense warmth in the lower Dantian.',
   'step.rise':
     'Inhale long and deep, gently lift the perineum. Lead the intention from Huiyin up the spine through the Three Gates (Weilü, Jiaji, Yuzhen) to Baihui.',
-  'step.swirl': 'Briefly hold the breath. Circle the intention at Baihui clockwise, then counter-clockwise. Beginners: do not hold long.',
+  'step.hold': 'Briefly hold the breath, resting your attention on Baihui. Beginners: do not hold long.',
+  'step.swirl': 'Relax and breathe softly and naturally. Circle your attention at Baihui {n} times clockwise, then {n} times counter-clockwise.',
   'step.descend':
     'Exhale slowly, tongue tip on the palate (Magpie Bridge). Lead the intention down the face and along the Ren channel via Tiantu, Danzhong and Shenque back to the Dantian.',
   'step.close':
@@ -80,7 +82,7 @@ export const en: Record<MessageKey, string> = {
   'learn.rise.mind': 'From Huiyin, lead the intention up the Du channel through the Weilü, Jiaji and Yuzhen gates to Baihui.',
   'learn.rise.points': 'Changqiang, Mingmen, Dazhui, Baihui (raising yang)',
   'learn.swirl.title': 'Stage 2: Hold and circle',
-  'learn.swirl.breath': 'After a full inhale, hold briefly (beginners: not long).',
+  'learn.swirl.breath': 'After a full inhale, hold briefly (beginners: not long), then breathe softly and naturally while circling.',
   'learn.swirl.mind': 'Circle at Baihui clockwise (3/6/9 times), then the same number counter-clockwise.',
   'learn.swirl.points': 'Baihui (clears the mind, calms the spirit)',
   'learn.descend.title': 'Stage 3: Exhale, sink to the belly',
@@ -143,6 +145,8 @@ export const en: Record<MessageKey, string> = {
   'settings.hold': 'Hold (s)',
   'settings.exhale': 'Exhale (s)',
   'settings.cycles': 'Cycles',
+  'settings.swirl': 'Baihui circles (each way)',
+  'settings.swirlHint': 'After the flow reaches Baihui in the Microcosmic Orbit, circle clockwise and then counter-clockwise the same number of times, about 1.2 s per circle. Breathe naturally while circling; no need to hold.',
   'settings.sound': 'Sound cues',
   'settings.vibration': 'Vibration (Android)',
   'settings.voice': 'Voice prompts',

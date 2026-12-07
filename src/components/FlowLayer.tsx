@@ -8,7 +8,8 @@ const TRAIL_SPACING = 0.016
 const SAMPLES = 240
 const RIPPLES = 8
 const SWIRL_RADIUS = 10
-const SWIRL_TURNS = 1.5
+/** Trail length of the swirl, in turns, whatever the number of circles. */
+const SWIRL_TRAIL_TURNS = 0.25
 const ORBIT_RADIUS = 15
 const AURA_MIN = 36
 const AURA_MAX = 175
@@ -32,6 +33,8 @@ interface MeasuredPath {
 
 interface FlowLayerProps {
   routine: Routine
+  /** 百會 circles each way. */
+  swirlTurns: number
   reducedMotion: boolean
   onPointReached: (id: string) => void
   ref?: Ref<FlowHandle>
@@ -63,7 +66,7 @@ function measure(el: SVGPathElement, step: RoutineStep, view: BodyView): Measure
 }
 
 /** Particles, travelled-path glow and acupoint ripples, all updated imperatively each frame. */
-export function FlowLayer({ routine, reducedMotion, onPointReached, ref }: FlowLayerProps) {
+export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, ref }: FlowLayerProps) {
   const { view } = routine
   const steps = useMemo(() => [routine.prepare, ...routine.cycle, routine.close], [routine])
   const movingSteps = useMemo(() => steps.filter((s) => s.points.length > 1), [steps])
@@ -210,7 +213,8 @@ export function FlowLayer({ routine, reducedMotion, onPointReached, ref }: FlowL
       showAura(null)
       if (step.swirl) {
         placeParticles((i) => {
-          const o = swirlOffset(sample.progress - i * 0.012, SWIRL_RADIUS, SWIRL_TURNS)
+          const trail = (SWIRL_TRAIL_TURNS / (2 * swirlTurns)) * (i / 14)
+          const o = swirlOffset(sample.progress - trail, SWIRL_RADIUS, swirlTurns)
           return i > 14 ? null : { x: center.x + o.x, y: center.y + o.y }
         }, step.color)
         return
