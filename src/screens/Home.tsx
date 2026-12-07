@@ -1,23 +1,31 @@
 import type { CSSProperties } from 'react'
 import { SWORDS } from '../data/liumai'
 import { BA_MAI_STAGES } from '../data/routines-bamai'
-import { XIAO_ZHOU_TIAN } from '../data/routines'
+import { ROUTINES, XIAO_ZHOU_TIAN } from '../data/routines'
 import { useI18n } from '../i18n/I18nProvider'
 import type { MessageKey } from '../i18n/translate'
 import type { SessionRecord } from '../lib/settings'
 import type { Go } from '../hooks/useHashRoute'
 
 interface HomeProps {
-  lastSession?: SessionRecord
+  history: readonly SessionRecord[]
   go: Go
 }
 
-export function Home({ lastSession, go }: HomeProps) {
+/** How many sessions of each routine have been finished. */
+const countByRoutine = (history: readonly SessionRecord[]): ReadonlyMap<string, number> =>
+  history.reduce((m, r) => (r.routineId ? new Map(m).set(r.routineId, (m.get(r.routineId) ?? 0) + 1) : m), new Map<string, number>())
+
+export function Home({ history, go }: HomeProps) {
   const { t, lang } = useI18n()
+  const lastSession = history.at(-1)
+  const lastRoutine = ROUTINES.find((r) => r.id === lastSession?.routineId)
+  const counts = countByRoutine(history)
   const last = lastSession
-    ? t('home.lastSession', {
+    ? t(lastRoutine ? 'home.lastSession.routine' : 'home.lastSession', {
         date: new Date(lastSession.endedAt).toLocaleDateString(lang === 'en' ? 'en' : 'zh-TW'),
         cycles: lastSession.cycles,
+        routine: lastRoutine ? t(lastRoutine.titleKey as MessageKey) : '',
       })
     : null
 
@@ -29,6 +37,7 @@ export function Home({ lastSession, go }: HomeProps) {
         </p>
         <h1>{t('app.title')}</h1>
         <p className="home__subtitle">{t('app.subtitle')}</p>
+        {last && <p className="home__last muted small">{last}</p>}
       </header>
 
       <section className="routine-card">
@@ -42,7 +51,6 @@ export function Home({ lastSession, go }: HomeProps) {
             {t('home.learn')}
           </button>
         </div>
-        {last && <p className="muted small">{last}</p>}
       </section>
 
       <section className="routine-card routine-card--bamai" aria-labelledby="bamai-title">
@@ -57,6 +65,11 @@ export function Home({ lastSession, go }: HomeProps) {
                   {i + 1}
                 </span>
                 <span>{t(`home.bm${i + 1}` as MessageKey)}</span>
+                {(counts.get(r.id) ?? 0) > 0 && (
+                  <span className="bamai-stage__done" title={t('home.done', { n: counts.get(r.id) ?? 0 })}>
+                    ✓ {counts.get(r.id)}
+                  </span>
+                )}
               </button>
             </li>
           ))}

@@ -1,4 +1,4 @@
-import type { BreathRatio, Routine, RoutineStep, Timeline, TimelineSample, TimelineSegment } from './types'
+import type { BreathRatio, LoopBarSpec, Routine, RoutineStep, Timeline, TimelineSample, TimelineSegment } from './types'
 
 /** Pace of one 百會 circle, slow enough to follow with the mind. */
 export const SECS_PER_CIRCLE = 1.2
@@ -71,4 +71,14 @@ export function sampleTimeline(timeline: Timeline, t: number): TimelineSample {
     remaining: segment.duration - elapsed,
     finished: false,
   }
+}
+
+/** How far along each segment the flow is: 1 for segments already passed, 0 for those ahead. */
+export function segmentFills(bar: LoopBarSpec, sample: TimelineSample): number[] {
+  const current = bar.segments.findIndex((s) => s.stepId === sample.segment.step.id)
+  if (current < 0) {
+    const isOver = sample.finished || sample.segment.step.phase === 'close'
+    return bar.segments.map(() => (isOver ? 1 : 0))
+  }
+  return bar.segments.map((_, i) => (i < current ? 1 : i === current ? sample.progress : 0))
 }

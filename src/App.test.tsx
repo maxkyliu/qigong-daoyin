@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
 import { parseRoute, parseRouteArg } from './hooks/useHashRoute'
 
@@ -83,6 +83,19 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Small intestine channel (hand taiyang)'))
     fireEvent.click(screen.getAllByRole('button', { name: 'Animate' }).at(-1) as HTMLElement)
     expect(await screen.findByRole('heading', { name: 'Shaoze Sword' })).toBeInTheDocument()
+  })
+
+  test('a finished session is saved with the routine it practised', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en', sound: false, vibration: false, cycles: 1 }))
+    window.location.hash = '#/practice/bamai3'
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(60_000)) // prepare + one cycle + close
+    vi.useRealTimers()
+    fireEvent.click(await screen.findByRole('button', { name: 'Save and return' }))
+    expect(JSON.parse(localStorage.getItem('qigong.history.v1') ?? '[]')[0]).toMatchObject({ routineId: 'bamai3', cycles: 1 })
+    expect(await screen.findByText(/Last session: .*Eight Meridians 3 · Legs · 1 cycles/)).toBeInTheDocument()
   })
 
   test('sources screen lists all ten references with safe external links', () => {

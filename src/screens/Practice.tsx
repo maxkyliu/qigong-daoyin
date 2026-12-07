@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BodyFigure } from '../components/BodyFigure'
 import { BreathDial } from '../components/BreathDial'
 import { FlowLayer, type FlowHandle } from '../components/FlowLayer'
+import { LoopBar, type LoopBarHandle } from '../components/LoopBar'
 import { PointCard } from '../components/PointCard'
 import { ACUPOINTS } from '../data/acupoints'
 import { buildTimeline, sampleTimeline } from '../engine/timeline'
@@ -46,17 +47,21 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
   const { t, lang } = useI18n()
   const timeline = useMemo(() => buildTimeline(routine, settings.ratio, settings.cycles, settings.swirlCircles), [routine, settings])
   const flow = useRef<FlowHandle>(null)
+  const loopBar = useRef<LoopBarHandle>(null)
   const [coarse, setCoarse] = useState<CoarseState>({ segmentIndex: 0, secondsLeft: 0 })
   const [pointId, setPointId] = useState<string | null>(null)
   const [isDizzy, setDizzy] = useState(false)
   /** 鵲橋 switch (spec §5.1): on = tongue stays on the palate all session; off = joins on each exhale. */
   const [bridgeAlways, setBridgeAlways] = useState(false)
+  /** Bumped on each replay so the step's cues sound again. */
+  const [replays, setReplays] = useState(0)
   const reducedMotion = useMemo(() => prefersReducedMotion(), [])
 
   const onFrame = useCallback(
     (time: number) => {
       const sample = sampleTimeline(timeline, time)
       flow.current?.render(sample, time)
+      loopBar.current?.render(sample)
       const secondsLeft = Math.ceil(sample.remaining)
       setCoarse((c) =>
         c.segmentIndex === sample.segmentIndex && c.secondsLeft === secondsLeft
@@ -81,7 +86,7 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
     if (settings.vibration) vibrate(phase)
     if (settings.voice) speak(t(`phase.${phase}` as MessageKey), lang, settings.chineseVoice)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fire once per segment, not on every setting toggle
-  }, [coarse.segmentIndex, clock.status === 'running'])
+  }, [coarse.segmentIndex, clock.status === 'running', replays])
 
   useEffect(() => {
     void keepAwake(clock.status === 'running')
@@ -112,6 +117,11 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
     clock.start()
   }
 
+  const handleReplay = (): void => {
+    clock.seek(segment.start)
+    setReplays((n) => n + 1)
+  }
+
   const handleDizzy = (): void => {
     clock.pause()
     setDizzy(true)
@@ -126,6 +136,11 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
 
   const { labelIds, dotIds, mirrorIds } = useMemo(() => figurePoints(routine), [routine])
   const cycleNo = Math.min(timeline.cycles, Math.max(1, segment.cycle + 1))
+  const loopsDone = clock.status === 'done' ? timeline.cycles : Math.max(0, Math.min(timeline.cycles, segment.cycle))
+  const stepSecs = useMemo(
+    () => new Map(timeline.segments.filter((s) => s.cycle === 0).map((s) => [s.step.id, s.duration])),
+    [timeline],
+  )
 
   return (
     <main className="practice">
@@ -172,8 +187,23 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
         <BreathDial phase={phase} secondsLeft={coarse.secondsLeft} isActive={isActive} duration={segment.duration} />
       </section>
 
+      {routine.loopBar && (
+        <LoopBar ref={loopBar} bar={routine.loopBar} durations={stepSecs} completed={loopsDone} total={timeline.cycles} />
+      )}
+
       <section className="practice__caption" aria-live="polite">
-        {isActive ? <p>{t(segment.step.captionKey as MessageKey, { n: settings.swirlCircles })}</p> : <p className="muted">{t('practice.ready')}</p>}
+        {isActive ? (
+          <div className="caption-row">
+            <p>{t(segment.step.captionKey as MessageKey, { n: settings.swirlCircles })}</p>
+            {!isDizzy && (
+              <button type="button" className="replay-step" aria-label={t('practice.replay')} onClick={handleReplay}>
+                ↺ {t('practice.replay.short')}
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="muted">{t('practice.ready')}</p>
+        )}
         {isActive && pointId && <PointCard id={pointId} />}
       </section>
 

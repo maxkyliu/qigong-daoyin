@@ -9,6 +9,19 @@ import {
   saveSettings,
 } from './settings'
 
+describe('history routine', () => {
+  test('keeps a valid routine id; drops a malformed one; old records stay valid', () => {
+    const [a, b, c] = parseHistory([
+      { endedAt: '2026-12-07T10:00:00Z', routineId: 'bamai3', cycles: 9, feelings: [] },
+      { endedAt: '2026-12-07T10:00:00Z', routineId: '<script>', cycles: 9, feelings: [] },
+      { endedAt: '2026-12-07T10:00:00Z', cycles: 9, feelings: [] },
+    ])
+    expect(a.routineId).toBe('bamai3')
+    expect(b).not.toHaveProperty('routineId')
+    expect(c).not.toHaveProperty('routineId')
+  })
+})
+
 describe('parseSettings', () => {
   test('百會 circles: 3 by default, only 3 / 6 / 9 accepted', () => {
     expect(DEFAULT_SETTINGS.swirlCircles).toBe(3)

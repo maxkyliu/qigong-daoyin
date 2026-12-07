@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { COURSES, XIAO_ZHOU_TIAN } from '../data/routines'
 import { LIU_MAI_ROUTINES } from '../data/liumai'
-import { BM2_BELT_ARMS, BM4_ALL } from '../data/routines-bamai'
+import { BM1_AXIS, BM2_BELT_ARMS, BM4_ALL } from '../data/routines-bamai'
 import { I18nProvider } from '../i18n/I18nProvider'
 import type { Lang } from '../i18n/translate'
 import { DEFAULT_SETTINGS } from '../lib/settings'
@@ -19,7 +19,7 @@ const renderIn = (ui: ReactElement, lang: Lang = 'zh-Hant') => render(<I18nProvi
 describe('Home', () => {
   test('navigates to practice and learn, shows last session', () => {
     const go = vi.fn()
-    renderIn(<Home go={go} lastSession={{ endedAt: '2026-12-06T10:00:00Z', cycles: 9, feelings: [] }} />, 'en')
+    renderIn(<Home go={go} history={[{ endedAt: '2026-12-06T10:00:00Z', cycles: 9, feelings: [] }]} />, 'en')
     fireEvent.click(screen.getByRole('button', { name: 'Start practice' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Learn the steps' })[0])
     fireEvent.click(screen.getByRole('button', { name: /Legs and Yongquan/ }))
@@ -29,6 +29,20 @@ describe('Home', () => {
       ['practice', false, 'bamai3'],
     ])
     expect(screen.getByText(/Last session: .*9 cycles/)).toBeInTheDocument()
+  })
+})
+
+describe('Home practice history', () => {
+  test('names the routine of the last session and counts finished 八脈 stages', () => {
+    const history = [
+      { endedAt: '2026-12-05T10:00:00Z', routineId: 'bamai2', cycles: 9, feelings: [] },
+      { endedAt: '2026-12-06T10:00:00Z', routineId: 'bamai2', cycles: 6, feelings: [] },
+      { endedAt: '2026-12-07T10:00:00Z', routineId: 'bamai3', cycles: 4, feelings: [] },
+    ]
+    renderIn(<Home go={vi.fn()} history={history} />)
+    expect(screen.getByText(/上次練習：.*八脈三・下肢湧泉・4 周/)).toBeInTheDocument()
+    expect(screen.getByTitle('已完成 2 次')).toHaveTextContent('✓ 2')
+    expect(screen.getByTitle('已完成 1 次')).toHaveTextContent('✓ 1')
   })
 })
 
@@ -258,5 +272,45 @@ describe('Practice — 鵲橋 switch', () => {
   test('front-view routines have no bridge switch', () => {
     renderIn(<Practice routine={BM2_BELT_ARMS} settings={settings} onFinish={vi.fn()} onExit={vi.fn()} />, 'en')
     expect(screen.queryByRole('button', { name: /Magpie Bridge/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('Practice — replay and the 主軸連通 bar', () => {
+  afterEach(() => vi.useRealTimers())
+  const settings = { ...DEFAULT_SETTINGS, sound: false, vibration: false, lang: 'en' as const }
+
+  test('replay jumps back to the start of the current step', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    renderIn(<Practice routine={XIAO_ZHOU_TIAN} settings={settings} onFinish={vi.fn()} onExit={vi.fn()} />, 'en')
+    expect(screen.queryByRole('button', { name: /Replay this step/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(14_600)) // 2.6 s into the 4 s inhale
+    expect(document.querySelector('.breath-dial')).toHaveTextContent('2')
+    fireEvent.click(screen.getByRole('button', { name: /Replay this step/ }))
+    act(() => vi.advanceTimersByTime(100))
+    expect(screen.getByText('Inhale')).toBeInTheDocument()
+    expect(document.querySelector('.breath-dial')).toHaveTextContent('4')
+  })
+
+  test('stage 1 fills up the Du vessel then down the Ren vessel and counts loops', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    renderIn(<Practice routine={BM1_AXIS} settings={settings} onFinish={vi.fn()} onExit={vi.fn()} />, 'en')
+    expect(screen.getByRole('region', { name: 'Main axis connected' })).toBeInTheDocument()
+    expect(screen.getByText('0 / 9 loops')).toBeInTheDocument()
+    const fills = () => [...document.querySelectorAll<HTMLElement>('.loop-bar__fill')].map((el) => el.style.transform)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(14_000)) // halfway up the spine
+    const [du, ren] = fills()
+    expect(Number(du.match(/[\d.]+/)?.[0])).toBeGreaterThan(0.3)
+    expect(Number(ren.match(/[\d.]+/)?.[0])).toBe(0)
+
+    act(() => vi.advanceTimersByTime(8_100)) // up 4 s + down 6 s done: one loop
+    expect(screen.getByText('1 / 9 loops')).toBeInTheDocument()
+  })
+
+  test('other routines have no loop bar', () => {
+    renderIn(<Practice routine={XIAO_ZHOU_TIAN} settings={settings} onFinish={vi.fn()} onExit={vi.fn()} />, 'en')
+    expect(document.querySelector('.loop-bar')).toBeNull()
   })
 })

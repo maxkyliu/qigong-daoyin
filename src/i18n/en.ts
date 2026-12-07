@@ -264,4 +264,16 @@ export const en: Record<MessageKey, string> = {
   'atlas.detail': 'Location · function',
   'atlas.animate': 'Animate',
   'atlas.footnote': 'Ren, Du and the six hand channels follow the guide (§2.1, §1.4); the other six extra vessels follow standard channel textbooks. Point locations and functions are for learning only.',
+
+  'home.lastSession.routine': 'Last session: {date} · {routine} · {cycles} cycles',
+  'home.done': 'Finished {n} times',
+
+  'practice.replay': 'Replay this step',
+
+  'loop.bm1.title': 'Main axis connected',
+  'loop.bm1.du': 'Yang rises up the spine (Du)',
+  'loop.bm1.ren': 'Yin descends the front (Ren)',
+  'loop.count': '{n} / {total} loops',
+
+  'practice.replay.short': 'Replay',
 }

@@ -8,6 +8,8 @@ interface SessionClock {
   readonly pause: () => void
   readonly resume: () => void
   readonly reset: () => void
+  /** Jump to `t` seconds, keeping the current running / paused state. */
+  readonly seek: (t: number) => void
 }
 
 /**
@@ -57,5 +59,15 @@ export function useSessionClock(total: number, onFrame: (t: number) => void): Se
     frameCb.current(0)
   }, [])
 
-  return { status, start, pause, resume, reset }
+  const seek = useCallback(
+    (t: number) => {
+      const target = Math.min(total, Math.max(0, t))
+      offset.current = target
+      runStart.current = performance.now() // a running loop continues from `target`
+      frameCb.current(target)
+    },
+    [total],
+  )
+
+  return { status, start, pause, resume, reset, seek }
 }

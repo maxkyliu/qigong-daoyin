@@ -255,6 +255,18 @@ export const zhHant = {
   'atlas.detail': '位置・功效',
   'atlas.animate': '看動畫',
   'atlas.footnote': '任督二脈與手六經的路線依規範指南 §2.1 及 §1.4；其餘奇經六脈採用一般經絡教科書的描述。穴位位置與功效只供學習參考。',
+
+  'home.lastSession.routine': '上次練習：{date}・{routine}・{cycles} 周',
+  'home.done': '已完成 {n} 次',
+
+  'practice.replay': '重播這一步',
+
+  'loop.bm1.title': '主軸連通',
+  'loop.bm1.du': '脊柱升陽（督脈）',
+  'loop.bm1.ren': '前胸降陰（任脈）',
+  'loop.count': '已連通 {n} / {total} 周',
+
+  'practice.replay.short': '重播',
 } as const
 
 export type MessageKey = keyof typeof zhHant

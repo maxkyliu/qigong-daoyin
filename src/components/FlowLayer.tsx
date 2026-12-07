@@ -172,6 +172,7 @@ export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, 
 
       if (path) {
         const head = easeInOutSine(sample.progress)
+        if (head < lastHead.current) lastHead.current = -1 // replayed: pass the points again
         path.fractions.forEach((f, i) => {
           if (f > lastHead.current && f <= head) {
             rippleAt(sampleAt(path, f), COLORS[step.color].head, step.mirror === true)

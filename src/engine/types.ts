@@ -33,6 +33,12 @@ export interface RoutineStep {
 /** Which body figure a routine is drawn on. */
 export type BodyView = 'side' | 'front' | 'arm'
 
+/** A progress bar that fills along the cycle's steps (spec §5.2 stage 1 「主軸連通」). */
+export interface LoopBarSpec {
+  readonly titleKey: string
+  readonly segments: readonly { readonly stepId: string; readonly labelKey: string }[]
+}
+
 export interface Routine {
   readonly id: string
   readonly titleKey: string
@@ -41,6 +47,7 @@ export interface Routine {
   readonly viewBox?: string
   /** Points to label on the figure; defaults to the key points the routine passes through. */
   readonly labels?: readonly string[]
+  readonly loopBar?: LoopBarSpec
   /** Channels drawn lit the whole time (stage 4: all eight meridians open). */
   readonly backdrop?: readonly RoutineStep[]
   readonly prepare: RoutineStep

@@ -28,6 +28,8 @@ export interface Settings {
 
 export interface SessionRecord {
   readonly endedAt: string
+  /** Which routine or stage was practised; absent in records made before it was tracked. */
+  readonly routineId?: string
   readonly cycles: number
   readonly feelings: readonly string[]
 }
@@ -45,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
 }
 
 const SETTINGS_KEY = 'qigong.settings.v1'
+const ROUTINE_ID = /^[a-z0-9-]{1,32}$/
 const HISTORY_KEY = 'qigong.history.v1'
 const HISTORY_MAX = 100
 
@@ -84,6 +87,7 @@ export function parseHistory(raw: unknown): SessionRecord[] {
     .filter((r) => typeof r.endedAt === 'string' && !Number.isNaN(Date.parse(r.endedAt)))
     .map((r) => ({
       endedAt: r.endedAt as string,
+      ...(typeof r.routineId === 'string' && ROUTINE_ID.test(r.routineId) ? { routineId: r.routineId } : {}),
       cycles: clampInt(r.cycles, 0, LIMITS.cyclesMax, 0),
       feelings: Array.isArray(r.feelings) ? r.feelings.filter((f): f is string => typeof f === 'string') : [],
     }))

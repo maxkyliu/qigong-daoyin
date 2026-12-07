@@ -29,6 +29,13 @@ export const BM1_AXIS: Routine = {
   id: 'bamai1',
   titleKey: 'routine.bm1.title',
   view: 'side',
+  loopBar: {
+    titleKey: 'loop.bm1.title',
+    segments: [
+      { stepId: 'du-up', labelKey: 'loop.bm1.du' },
+      { stepId: 'ren-down', labelKey: 'loop.bm1.ren' },
+    ],
+  },
   prepare: PREPARE,
   cycle: [
     {

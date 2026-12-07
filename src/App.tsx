@@ -18,7 +18,8 @@ import { Sources } from './screens/Sources'
 export default function App() {
   const [settings, setSettings] = useState<Settings>(() => loadSettings())
   const [history, setHistory] = useState<readonly SessionRecord[]>(() => loadHistory())
-  const [pendingCycles, setPendingCycles] = useState(0)
+  /** The session just finished, waiting for the self-check before it is saved. */
+  const [pending, setPending] = useState<{ cycles: number; routineId: string }>({ cycles: 0, routineId: '' })
   const [route, go, arg] = useHashRoute()
 
   const updateSettings = useCallback((s: Settings) => {
@@ -27,15 +28,17 @@ export default function App() {
   }, [])
 
   const handleFinish = useCallback(
-    (cycles: number) => {
-      setPendingCycles(cycles)
+    (cycles: number, routineId: string) => {
+      setPending({ cycles, routineId })
       go('selfcheck', true)
     },
     [go],
   )
 
   const saveCheck = (feelings: readonly string[]): void =>
-    setHistory(appendHistory({ endedAt: new Date().toISOString(), cycles: pendingCycles, feelings }))
+    setHistory(
+      appendHistory({ endedAt: new Date().toISOString(), routineId: pending.routineId, cycles: pending.cycles, feelings }),
+    )
 
   const handleSaveCheck = (feelings: readonly string[]): void => {
     saveCheck(feelings)
@@ -63,7 +66,15 @@ export default function App() {
         return <Learn course={findCourse(arg)} onBack={home} onPractice={(id) => go('practice', false, id)} />
       case 'practice': {
         const routine = findRoutine(arg)
-        return <Practice key={routine.id} routine={routine} settings={settings} onFinish={handleFinish} onExit={home} />
+        return (
+          <Practice
+            key={routine.id}
+            routine={routine}
+            settings={settings}
+            onFinish={(cycles) => handleFinish(cycles, routine.id)}
+            onExit={home}
+          />
+        )
       }
       case 'selfcheck':
         return <SelfCheck onSave={handleSaveCheck} onMeasure={handleMeasureAfter} />
@@ -89,7 +100,7 @@ export default function App() {
       case 'sources':
         return <Sources onBack={home} />
       default:
-        return <Home lastSession={history.at(-1)} go={go} />
+        return <Home history={history} go={go} />
     }
   })()
 
