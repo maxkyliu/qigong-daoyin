@@ -244,4 +244,9 @@ export const en: Record<MessageKey, string> = {
   'pulse.recent': 'Recent readings',
   'pulse.disclaimer': 'This is not a medical device; use the results for self-observation only. Studies show fingertip-on-camera readings at rest can approach a pulse oximeter, but phones and apps vary widely, and results are unreliable with an irregular heartbeat.',
   'selfcheck.measure': 'Save and measure my pulse',
+
+  'practice.bridge.toggle': 'Magpie Bridge',
+  'practice.bridge.auto': 'on exhale',
+  'practice.bridge.always': 'always',
+  'practice.bridge.hint': 'On: tongue rests on the palate all session, Ren and Du stay joined. Off: they join on each exhale.',
 }

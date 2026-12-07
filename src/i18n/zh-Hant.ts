@@ -235,6 +235,11 @@ export const zhHant = {
   'pulse.recent': '最近的量度',
   'pulse.disclaimer': '這不是醫療器材，結果只作自我觀察。研究顯示，指尖貼鏡頭的量度方式在靜止時可接近血氧儀的準確度，但不同手機和 App 差異頗大；心律不整時結果不可靠。',
   'selfcheck.measure': '儲存並量練習後心率',
+
+  'practice.bridge.toggle': '鵲橋',
+  'practice.bridge.auto': '隨呼氣',
+  'practice.bridge.always': '常接',
+  'practice.bridge.hint': '開：舌尖全程輕抵上顎，任督常接；關：每次呼氣時接通',
 } as const
 
 export type MessageKey = keyof typeof zhHant

@@ -49,6 +49,8 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
   const [coarse, setCoarse] = useState<CoarseState>({ segmentIndex: 0, secondsLeft: 0 })
   const [pointId, setPointId] = useState<string | null>(null)
   const [isDizzy, setDizzy] = useState(false)
+  /** 鵲橋 switch (spec §5.1): on = tongue stays on the palate all session; off = joins on each exhale. */
+  const [bridgeAlways, setBridgeAlways] = useState(false)
   const reducedMotion = useMemo(() => prefersReducedMotion(), [])
 
   const onFrame = useCallback(
@@ -70,6 +72,7 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
   const segment = timeline.segments[coarse.segmentIndex]
   const phase: Phase = segment.step.phase
   const isActive = clock.status === 'running' || clock.status === 'paused'
+  const isBridged = bridgeAlways || (isActive && segment.step.bridge === true)
 
   // cues at each phase change
   useEffect(() => {
@@ -138,7 +141,7 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
           labelIds={labelIds}
           dotIds={dotIds}
           mirrorIds={mirrorIds}
-          isBridgeActive={isActive && segment.step.bridge === true}
+          isBridgeActive={isBridged}
           isGroundingActive={isDizzy}
         >
           <FlowLayer
@@ -149,7 +152,20 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
             onPointReached={handlePoint}
           />
         </BodyFigure>
-        {isActive && segment.step.bridge && <p className="bridge-badge">{t('practice.bridge')}</p>}
+        {routine.view === 'side' && (
+          <button
+            type="button"
+            className={bridgeAlways ? 'bridge-toggle bridge-toggle--on' : 'bridge-toggle'}
+            aria-pressed={bridgeAlways}
+            title={t('practice.bridge.hint')}
+            onClick={() => setBridgeAlways((on) => !on)}
+          >
+            <span className="bridge-toggle__switch" aria-hidden="true" />
+            <span>{t('practice.bridge.toggle')}</span>
+            <span className="bridge-toggle__state">{t(bridgeAlways ? 'practice.bridge.always' : 'practice.bridge.auto')}</span>
+          </button>
+        )}
+        {isActive && isBridged && <p className="bridge-badge">{t('practice.bridge')}</p>}
         <BreathDial phase={phase} secondsLeft={coarse.secondsLeft} isActive={isActive} duration={segment.duration} />
       </section>
 

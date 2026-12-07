@@ -12,6 +12,12 @@ const DEFAULT_VIEWBOX: Record<BodyView, string> = {
   hand: '70 50 200 490',
 }
 
+// 搭鵲橋 drawing in the side-view head (mouth around x 160–194, y 90–107)
+const PALATE_ARC = 'M162 94 Q172 89 185 93'
+const TONGUE_REST = 'M157 105 Q170 101 183 102.5'
+const TONGUE_UP = `M157 105 Q167 101 ${PALATE.x} ${PALATE.y + 1}`
+const BRIDGE_LINK = `M188 91 Q${PALATE.x} 90 ${PALATE.x} ${PALATE.y} Q${PALATE.x} 104 184 107`
+
 type Anchor = 'start' | 'middle' | 'end'
 
 interface LabelPlacement {
@@ -134,7 +140,13 @@ export function BodyFigure({
       )}
 
       {view === 'side' && (
-        <g className={isBridgeActive ? 'bridge bridge--on' : 'bridge'}>
+        <g className={isBridgeActive ? 'bridge bridge--on' : 'bridge'} data-testid="bridge">
+          {/* head cross-section: hard palate, tongue resting low or lifted to the palate */}
+          <path className="bridge__palate" d={PALATE_ARC} />
+          <path className="bridge__tongue bridge__tongue--rest" d={TONGUE_REST} />
+          <path className="bridge__tongue bridge__tongue--up" d={TONGUE_UP} />
+          {/* Du (ends at the upper lip) joined to Ren (starts below the lower lip) through the palate */}
+          <path className="bridge__link" d={BRIDGE_LINK} filter="url(#soft-glow)" />
           <circle cx={PALATE.x} cy={PALATE.y} r="3.2" />
         </g>
       )}

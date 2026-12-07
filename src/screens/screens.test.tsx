@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { COURSES, XIAO_ZHOU_TIAN } from '../data/routines'
 import { LIU_MAI_ROUTINES } from '../data/liumai'
-import { BM4_ALL } from '../data/routines-bamai'
+import { BM2_BELT_ARMS, BM4_ALL } from '../data/routines-bamai'
 import { I18nProvider } from '../i18n/I18nProvider'
 import type { Lang } from '../i18n/translate'
 import { DEFAULT_SETTINGS } from '../lib/settings'
@@ -211,5 +211,42 @@ describe('LiuMai', () => {
     act(() => vi.advanceTimersByTime(9_000)) // past the 8 s preparation
     expect(screen.getByText(/into the fingertip/)).toBeInTheDocument()
     vi.useRealTimers()
+  })
+})
+
+describe('Practice — 鵲橋 switch', () => {
+  afterEach(() => vi.useRealTimers())
+  const settings = { ...DEFAULT_SETTINGS, sound: false, vibration: false, lang: 'en' as const }
+  const bridge = () => screen.getByTestId('bridge')
+
+  test('off: the bridge joins only on the exhale; on: it stays joined, even before starting', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    renderIn(<Practice routine={XIAO_ZHOU_TIAN} settings={settings} onFinish={vi.fn()} onExit={vi.fn()} />, 'en')
+    const toggle = screen.getByRole('button', { name: /Magpie Bridge/ })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(bridge()).not.toHaveClass('bridge--on')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    act(() => vi.advanceTimersByTime(13_000)) // inhale
+    expect(bridge()).not.toHaveClass('bridge--on')
+    act(() => vi.advanceTimersByTime(4_000 + 7_200 + 500)) // past the swirl, into the exhale
+    expect(screen.getByText('Exhale')).toBeInTheDocument()
+    expect(bridge()).toHaveClass('bridge--on')
+    expect(screen.getByText('Tongue on palate · Magpie Bridge')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'End' }))
+  })
+
+  test('switching it on keeps Ren and Du joined', () => {
+    renderIn(<Practice routine={XIAO_ZHOU_TIAN} settings={settings} onFinish={vi.fn()} onExit={vi.fn()} />, 'en')
+    fireEvent.click(screen.getByRole('button', { name: /Magpie Bridge/ }))
+    expect(screen.getByRole('button', { name: /Magpie Bridge/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('always')).toBeInTheDocument()
+    expect(bridge()).toHaveClass('bridge--on')
+  })
+
+  test('front-view routines have no bridge switch', () => {
+    renderIn(<Practice routine={BM2_BELT_ARMS} settings={settings} onFinish={vi.fn()} onExit={vi.fn()} />, 'en')
+    expect(screen.queryByRole('button', { name: /Magpie Bridge/ })).not.toBeInTheDocument()
   })
 })
