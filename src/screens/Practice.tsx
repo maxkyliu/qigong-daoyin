@@ -76,7 +76,7 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
     if (clock.status !== 'running') return
     if (settings.sound) chime(phase)
     if (settings.vibration) vibrate(phase)
-    if (settings.voice) speak(t(`phase.${phase}` as MessageKey), lang)
+    if (settings.voice) speak(t(`phase.${phase}` as MessageKey), lang, settings.chineseVoice)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fire once per segment, not on every setting toggle
   }, [coarse.segmentIndex, clock.status === 'running'])
 

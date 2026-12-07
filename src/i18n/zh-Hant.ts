@@ -176,6 +176,12 @@ export const zhHant = {
   'step.lm.inhale': '吸氣：意念由胸口沿手臂經脈緩緩注入指尖。',
   'step.lm.exhale': '呼氣：放鬆手指肌肉，意念停在指尖，感受微麻或溫熱。',
   'step.lm.close': '收功：雙手輕握，掌心相疊於丹田前，恢復自然呼吸。',
+
+  'settings.chineseVoice': '語音口令語言',
+  'voice.yue': '粵語（廣東話）',
+  'voice.cmn': '國語',
+  'settings.voiceHint.yue': '需要手機已有「中文（香港）」語音。iPhone：設定 → 輔助使用 → 朗讀與語音內容 → 聲音 → 中文 → 下載「中文（香港）」；Android：設定 → 文字轉語音輸出 → 安裝粵語（香港）語音。未安裝時會改用預設語音。',
+  'settings.voiceHint.cmn': '使用手機的國語（台灣）語音。',
 } as const
 
 export type MessageKey = keyof typeof zhHant

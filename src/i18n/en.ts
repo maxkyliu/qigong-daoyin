@@ -185,4 +185,10 @@ export const en: Record<MessageKey, string> = {
   'step.lm.inhale': 'Inhale: lead your attention from the chest along the arm channel into the fingertip.',
   'step.lm.exhale': 'Exhale: relax the finger muscles; keep your attention on the fingertip and notice any tingling or warmth.',
   'step.lm.close': 'Close: fold the hands, palms over the Dantian, and return to natural breathing.',
+
+  'settings.chineseVoice': 'Chinese voice',
+  'voice.yue': 'Cantonese',
+  'voice.cmn': 'Mandarin',
+  'settings.voiceHint.yue': 'Needs a Chinese (Hong Kong) voice on the phone. iPhone: Settings → Accessibility → Read & Speak → Voices → Chinese → download Chinese (Hong Kong). Android: Settings → Text-to-speech output → install Cantonese (Hong Kong). Without it, the default voice is used.',
+  'settings.voiceHint.cmn': 'Uses the phone’s Mandarin (Taiwan) voice.',
 }

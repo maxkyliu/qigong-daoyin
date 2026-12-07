@@ -86,6 +86,14 @@ describe('SettingsScreen', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Voice prompts' }))
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ voice: true }))
   })
+
+  test('with voice on in Chinese, the voice can switch between Cantonese and Mandarin', () => {
+    const onChange = vi.fn()
+    renderIn(<SettingsScreen settings={{ ...DEFAULT_SETTINGS, voice: true }} onChange={onChange} onBack={vi.fn()} />)
+    expect(screen.getByRole('radio', { name: '粵語（廣東話）' })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(screen.getByRole('radio', { name: '國語' }))
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ chineseVoice: 'cmn' }))
+  })
 })
 
 describe('Practice', () => {

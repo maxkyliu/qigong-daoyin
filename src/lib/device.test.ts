@@ -51,7 +51,7 @@ describe('audio', () => {
 })
 
 describe('speak', () => {
-  test('speaks Traditional Chinese with a zh-TW voice', () => {
+  test('speaks Traditional Chinese, in Cantonese by default', () => {
     const spoken: SpeechSynthesisUtterance[] = []
     vi.stubGlobal('SpeechSynthesisUtterance', class {
       lang = ''
@@ -63,8 +63,48 @@ describe('speak', () => {
     })
     vi.stubGlobal('speechSynthesis', { cancel: vi.fn(), speak: (u: SpeechSynthesisUtterance) => spoken.push(u) })
     speak('吸氣', 'zh-Hant')
-    expect(spoken[0].lang).toBe('zh-TW')
+    expect(spoken[0].lang).toBe('zh-HK') // Cantonese by default
     expect(spoken[0].text).toBe('吸氣')
+  })
+})
+
+describe('speak in Cantonese or Mandarin', () => {
+  const stubSpeech = (voices: { lang: string; name: string }[]) => {
+    const spoken: SpeechSynthesisUtterance[] = []
+    vi.stubGlobal('SpeechSynthesisUtterance', class {
+      lang = ''
+      rate = 1
+      voice: unknown = null
+      text: string
+      constructor(text: string) {
+        this.text = text
+      }
+    })
+    vi.stubGlobal('speechSynthesis', {
+      cancel: vi.fn(),
+      getVoices: () => voices,
+      speak: (u: SpeechSynthesisUtterance) => spoken.push(u),
+    })
+    return spoken
+  }
+
+  test('Cantonese picks a Hong Kong voice', () => {
+    const spoken = stubSpeech([
+      { lang: 'zh-TW', name: 'Meijia' },
+      { lang: 'zh_HK', name: 'Sinji' },
+    ])
+    speak('吸氣', 'zh-Hant', 'yue')
+    expect(spoken[0].lang).toBe('zh-HK')
+    expect(spoken[0].voice).toMatchObject({ name: 'Sinji' })
+  })
+
+  test('Mandarin picks a Taiwan voice; no matching voice leaves the browser default', () => {
+    const spoken = stubSpeech([{ lang: 'zh-TW', name: 'Meijia' }])
+    speak('呼氣', 'zh-Hant', 'cmn')
+    expect(spoken[0].voice).toMatchObject({ name: 'Meijia' })
+    speak('呼氣', 'zh-Hant', 'yue')
+    expect(spoken[1].lang).toBe('zh-HK')
+    expect(spoken[1].voice).toBeNull()
   })
 })
 

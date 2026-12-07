@@ -9,12 +9,16 @@ export const LIMITS = {
   cyclesMax: 36,
 } as const
 
+/** Spoken Chinese for voice prompts: Cantonese (粵語) or Mandarin (國語). */
+export type ChineseVoice = 'yue' | 'cmn'
+
 export interface Settings {
   readonly lang: Lang
   readonly ratio: BreathRatio
   readonly cycles: number
   readonly sound: boolean
   readonly voice: boolean
+  readonly chineseVoice: ChineseVoice
   readonly vibration: boolean
   readonly safetyAccepted: boolean
 }
@@ -31,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cycles: 9,
   sound: true,
   voice: false,
+  chineseVoice: 'yue',
   vibration: true,
   safetyAccepted: false,
 }
@@ -61,6 +66,7 @@ export function parseSettings(raw: unknown): Settings {
     cycles: clampInt(raw.cycles, LIMITS.cyclesMin, LIMITS.cyclesMax, d.cycles),
     sound: bool(raw.sound, d.sound),
     voice: bool(raw.voice, d.voice),
+    chineseVoice: raw.chineseVoice === 'cmn' || raw.chineseVoice === 'yue' ? raw.chineseVoice : d.chineseVoice,
     vibration: bool(raw.vibration, d.vibration),
     safetyAccepted: bool(raw.safetyAccepted, d.safetyAccepted),
   }

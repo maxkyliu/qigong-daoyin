@@ -1,3 +1,4 @@
+import type { ChineseVoice } from './settings'
 import type { Phase } from '../engine/types'
 
 /* Phone-practice helpers. Each one degrades silently when the browser lacks the API
@@ -65,11 +66,25 @@ export function vibrate(phase: Phase): void {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(VIBRATION[phase])
 }
 
-export function speak(text: string, lang: 'zh-Hant' | 'en'): void {
+type VoiceKind = 'en' | ChineseVoice
+
+const VOICES: Record<VoiceKind, { readonly locale: string; readonly match: RegExp }> = {
+  en: { locale: 'en-US', match: /^en/i },
+  // devices report Cantonese as zh-HK, zh_HK or yue(-HK)
+  yue: { locale: 'zh-HK', match: /^(yue|zh[-_]HK)/i },
+  cmn: { locale: 'zh-TW', match: /^(cmn|zh[-_](TW|CN))/i },
+}
+
+/** Speaks a short prompt. Chinese text is read in Cantonese or Mandarin; falls back to the browser's default voice. */
+export function speak(text: string, lang: 'zh-Hant' | 'en', chineseVoice: ChineseVoice = 'yue'): void {
   if (typeof speechSynthesis === 'undefined') return
   speechSynthesis.cancel()
+  const kind: VoiceKind = lang === 'en' ? 'en' : chineseVoice
+  const { locale, match } = VOICES[kind]
   const u = new SpeechSynthesisUtterance(text)
-  u.lang = lang === 'en' ? 'en-US' : 'zh-TW'
+  u.lang = locale
+  const voice = speechSynthesis.getVoices?.().find((v) => match.test(v.lang))
+  if (voice) u.voice = voice
   u.rate = 0.85
   speechSynthesis.speak(u)
 }

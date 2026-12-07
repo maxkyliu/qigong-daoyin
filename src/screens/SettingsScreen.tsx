@@ -1,9 +1,10 @@
+import { Fragment } from 'react'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { RATIO_PRESETS } from '../data/routines'
 import type { BreathRatio } from '../engine/types'
 import { useI18n } from '../i18n/I18nProvider'
 import type { Lang, MessageKey } from '../i18n/translate'
-import { LIMITS, parseSettings, type Settings } from '../lib/settings'
+import { LIMITS, parseSettings, type ChineseVoice, type Settings } from '../lib/settings'
 
 interface SettingsScreenProps {
   settings: Settings
@@ -13,6 +14,7 @@ interface SettingsScreenProps {
 
 type ToggleKey = 'sound' | 'voice' | 'vibration'
 const TOGGLES: readonly ToggleKey[] = ['sound', 'voice', 'vibration']
+const CHINESE_VOICES: readonly ChineseVoice[] = ['yue', 'cmn']
 
 export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenProps) {
   const { t } = useI18n()
@@ -80,10 +82,32 @@ export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenPro
 
       <section className="settings-group">
         {TOGGLES.map((k) => (
-          <label key={k} className="toggle">
-            <span>{t(`settings.${k}`)}</span>
-            <input type="checkbox" checked={settings[k]} onChange={(e) => update({ [k]: e.target.checked })} />
-          </label>
+          <Fragment key={k}>
+            <label className="toggle">
+              <span>{t(`settings.${k}`)}</span>
+              <input type="checkbox" checked={settings[k]} onChange={(e) => update({ [k]: e.target.checked })} />
+            </label>
+            {k === 'voice' && settings.voice && settings.lang === 'zh-Hant' && (
+              <div className="settings-sub">
+                <h3>{t('settings.chineseVoice')}</h3>
+                <div className="segmented" role="radiogroup" aria-label={t('settings.chineseVoice')}>
+                  {CHINESE_VOICES.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.chineseVoice === v}
+                      className={settings.chineseVoice === v ? 'on' : ''}
+                      onClick={() => update({ chineseVoice: v })}
+                    >
+                      {t(`voice.${v}`)}
+                    </button>
+                  ))}
+                </div>
+                <p className="muted small">{t(`settings.voiceHint.${settings.chineseVoice}`)}</p>
+              </div>
+            )}
+          </Fragment>
         ))}
       </section>
     </main>

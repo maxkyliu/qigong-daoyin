@@ -10,6 +10,12 @@ import {
 } from './settings'
 
 describe('parseSettings', () => {
+  test('voice prompts default to Cantonese; only yue / cmn are accepted', () => {
+    expect(DEFAULT_SETTINGS.chineseVoice).toBe('yue')
+    expect(parseSettings({ chineseVoice: 'cmn' }).chineseVoice).toBe('cmn')
+    expect(parseSettings({ chineseVoice: 'klingon' }).chineseVoice).toBe('yue')
+  })
+
   test('defaults to Traditional Chinese and beginner rhythm', () => {
     expect(parseSettings(undefined)).toEqual(DEFAULT_SETTINGS)
     expect(DEFAULT_SETTINGS.lang).toBe('zh-Hant')
