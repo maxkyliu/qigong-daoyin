@@ -31,13 +31,26 @@ function validate(ratio: BreathRatio, cycles: number): void {
 }
 
 /** Lays out prepare → N × cycle → close as contiguous segments. Zero-length steps are dropped. */
-export function buildTimeline(routine: Routine, ratio: BreathRatio, cycles: number, swirlCircles: SwirlCircles = 3): Timeline {
+export interface TimelineOptions {
+  /** Include the opening preparation (default true); later stages of a continuous run skip it. */
+  readonly prepare?: boolean
+  /** Include the closing (default true); earlier stages of a continuous run skip it. */
+  readonly close?: boolean
+}
+
+export function buildTimeline(
+  routine: Routine,
+  ratio: BreathRatio,
+  cycles: number,
+  swirlCircles: SwirlCircles = 3,
+  { prepare = true, close = true }: TimelineOptions = {},
+): Timeline {
   validate(ratio, cycles)
 
   const ordered: ReadonlyArray<{ step: RoutineStep; cycle: number }> = [
-    { step: routine.prepare, cycle: -1 },
+    ...(prepare ? [{ step: routine.prepare, cycle: -1 }] : []),
     ...Array.from({ length: cycles }, (_, c) => routine.cycle.map((step) => ({ step, cycle: c }))).flat(),
-    { step: routine.close, cycle: cycles },
+    ...(close ? [{ step: routine.close, cycle: cycles }] : []),
   ]
 
   const segments = ordered
@@ -81,4 +94,18 @@ export function segmentFills(bar: LoopBarSpec, sample: TimelineSample): number[]
     return bar.segments.map(() => (isOver ? 1 : 0))
   }
   return bar.segments.map((_, i) => (i < current ? 1 : i === current ? sample.progress : 0))
+}
+
+export interface SwirlCircle {
+  readonly direction: 'cw' | 'ccw'
+  /** 1-based circle number within the current direction. */
+  readonly circle: number
+}
+
+/** Which circle of the 百會 swirl the flow is on: N clockwise in the first half, N counter-clockwise in the second. */
+export function swirlCircle(progress: number, circles: number): SwirlCircle {
+  const p = Math.min(1, Math.max(0, progress))
+  const isCw = p < 0.5
+  const within = isCw ? p * 2 : (p - 0.5) * 2
+  return { direction: isCw ? 'cw' : 'ccw', circle: Math.min(circles, Math.floor(within * circles) + 1) }
 }

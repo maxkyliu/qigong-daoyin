@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { findCourse, findRoutine } from './data/routines'
+import { BAMAI_FLOW_ID, findCourse, findRoutine } from './data/routines'
 import { useHashRoute } from './hooks/useHashRoute'
 import { I18nProvider } from './i18n/I18nProvider'
 import { appendHistory, loadHistory, loadSettings, saveSettings, type SessionRecord, type Settings } from './lib/settings'
 import { Atlas } from './screens/Atlas'
+import { History } from './screens/History'
 import { Home } from './screens/Home'
 import { Learn } from './screens/Learn'
 import { LiuMai } from './screens/LiuMai'
@@ -13,6 +14,8 @@ import { Research } from './screens/Research'
 import { Safety } from './screens/Safety'
 import { SelfCheck } from './screens/SelfCheck'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { StageFlow } from './screens/StageFlow'
+import { BA_MAI_STAGES } from './data/routines-bamai'
 import { Sources } from './screens/Sources'
 
 export default function App() {
@@ -76,6 +79,15 @@ export default function App() {
           />
         )
       }
+      case 'flow':
+        return (
+          <StageFlow
+            stages={BA_MAI_STAGES}
+            settings={settings}
+            onFinish={(cycles) => handleFinish(cycles, BAMAI_FLOW_ID)}
+            onExit={home}
+          />
+        )
       case 'selfcheck':
         return <SelfCheck onSave={handleSaveCheck} onMeasure={handleMeasureAfter} />
       case 'settings':
@@ -91,6 +103,8 @@ export default function App() {
             onPractice={(id) => go('practice', false, id)}
           />
         )
+      case 'history':
+        return <History history={history} onPulse={() => go('pulse')} onBack={home} />
       case 'atlas':
         return <Atlas onBack={home} onOpen={(r, a) => go(r, false, a)} />
       case 'research':

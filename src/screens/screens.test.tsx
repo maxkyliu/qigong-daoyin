@@ -143,6 +143,9 @@ describe('Practice', () => {
     act(() => vi.advanceTimersByTime(4_000)) // no hold in 4-0-6: straight into the Baihui swirl
     expect(screen.getByText('Circle')).toBeInTheDocument()
     expect(screen.getByText(/at Baihui 3 times clockwise, then 3 times counter-clockwise/)).toBeInTheDocument()
+    expect(screen.getByText('Clockwise 1/3')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(4_000)) // 5 s into the 7.2 s swirl: second counter-clockwise circle
+    expect(screen.getByText('Counter 2/3')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
     expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
@@ -312,5 +315,22 @@ describe('Practice — replay and the 主軸連通 bar', () => {
   test('other routines have no loop bar', () => {
     renderIn(<Practice routine={XIAO_ZHOU_TIAN} settings={settings} onFinish={vi.fn()} onExit={vi.fn()} />, 'en')
     expect(document.querySelector('.loop-bar')).toBeNull()
+  })
+})
+
+describe('LiuMai — nerve overlay', () => {
+  test('off by default; switched on, the selected channel’s nerves light up and are named', () => {
+    renderIn(<LiuMai initialId="zhongchong" onBack={vi.fn()} onPractice={vi.fn()} />)
+    expect(screen.queryByTestId('nerves')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '顯示神經走向' }))
+    expect(screen.getByRole('button', { name: '顯示神經走向' })).toHaveAttribute('aria-pressed', 'true')
+    expect(document.querySelectorAll('.nerve')).toHaveLength(5)
+    expect([...document.querySelectorAll('.nerve--on .nerve__label')].map((n) => n.textContent)).toEqual(['正中神經'])
+
+    fireEvent.click(screen.getByRole('button', { name: /少商劍/ }))
+    expect([...document.querySelectorAll('.nerve--on .nerve__label')].map((n) => n.textContent)).toEqual([
+      '橈神經',
+      '肌皮神經',
+    ])
   })
 })

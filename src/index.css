@@ -1884,3 +1884,348 @@ a {
   outline: 2px solid var(--jade);
   outline-offset: 2px;
 }
+
+.breath-dial__detail {
+  font-size: 0.66rem;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- 練習紀錄 (history) ---------- */
+
+.home__last {
+  display: block;
+  margin: 0.4rem auto 0;
+  font-size: 0.82rem;
+  color: var(--paper-dim);
+}
+
+.stat-tiles {
+  list-style: none;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.stat-tiles li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.8rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: rgba(28, 32, 64, 0.8);
+  text-align: center;
+}
+
+.stat-tiles strong {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  line-height: 1.1;
+  color: var(--paper);
+}
+
+.stat-tiles span {
+  font-size: 0.75rem;
+  color: var(--paper-dim);
+}
+
+.history-pulse,
+.history-sessions {
+  display: grid;
+  gap: 0.7rem;
+  margin-bottom: 1.4rem;
+}
+
+.history-pulse h2,
+.history-sessions h2 {
+  font-size: 1.05rem;
+  color: var(--paper-dim);
+}
+
+.history-empty {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(28, 32, 64, 0.7);
+}
+
+.history-empty p {
+  margin: 0;
+}
+
+.history-empty .btn {
+  justify-self: start;
+}
+
+/* before = hollow amber, after = filled jade (validated on the dark surface) */
+.history {
+  --before: #d06f1c;
+  --after: #1fa585;
+}
+
+.dumbbell-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 1.2rem;
+  font-size: 0.8rem;
+  color: var(--paper-dim);
+}
+
+.dumbbell-legend li::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  vertical-align: 0;
+}
+
+.dumbbell-legend__before::before {
+  border: 2px solid var(--before);
+}
+
+.dumbbell-legend__after::before {
+  background: var(--after);
+}
+
+.dumbbell {
+  margin: 0;
+  padding: 0.6rem 0.4rem 0.2rem;
+  border-radius: var(--radius-sm);
+  background: rgba(20, 23, 44, 0.9);
+}
+
+.dumbbell figcaption {
+  padding-left: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--paper);
+}
+
+.dumbbell__unit {
+  color: var(--paper-dim);
+  font-size: 0.75rem;
+}
+
+.dumbbell svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dumbbell__grid line {
+  stroke: rgba(239, 228, 204, 0.08);
+  stroke-width: 1;
+}
+
+.dumbbell__grid text,
+.dumbbell__x {
+  fill: var(--paper-dim);
+  font-size: 10px;
+}
+
+.dumbbell__value {
+  fill: var(--paper);
+  font-size: 11px;
+}
+
+.dumbbell__col {
+  cursor: pointer;
+}
+
+.dumbbell__hit {
+  fill: transparent;
+}
+
+.dumbbell__col--on .dumbbell__hit {
+  fill: rgba(239, 228, 204, 0.05);
+}
+
+.dumbbell__link {
+  stroke: rgba(239, 228, 204, 0.35);
+  stroke-width: 2;
+}
+
+.dumbbell__before {
+  fill: #14172c;
+  stroke: var(--before);
+  stroke-width: 2;
+}
+
+.dumbbell__after {
+  fill: var(--after);
+  stroke: #14172c;
+  stroke-width: 2;
+}
+
+.history-focus {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.history-table th,
+.history-table td {
+  padding: 0.5rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid rgba(239, 228, 204, 0.08);
+}
+
+.history-table thead th {
+  border-top: 0;
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--paper-dim);
+}
+
+.history-table td:last-child,
+.history-table th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-feelings {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--paper-dim);
+}
+
+/* ---------- nerve overlay (六脈) ---------- */
+
+.nerve__line {
+  fill: none;
+  stroke: rgba(230, 240, 255, 0.22);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.nerve__line--back {
+  stroke-dasharray: 2 3;
+}
+
+.nerve--on .nerve__line {
+  stroke: #f4f7ff;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 3px rgba(200, 220, 255, 0.9));
+}
+
+.nerve__label {
+  fill: #f4f7ff;
+  font-size: 9px;
+  paint-order: stroke;
+  stroke: var(--ink-800);
+  stroke-width: 3px;
+}
+
+.nerve-toggle {
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 240, 255, 0.3);
+  background: transparent;
+  color: var(--paper-dim);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.nerve-toggle--on {
+  border-color: #f4f7ff;
+  color: #f4f7ff;
+  box-shadow: 0 0 12px -4px rgba(200, 220, 255, 0.9);
+}
+
+.nerve-toggle:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 2px;
+}
+
+/* ---------- continuous 八脈 run ---------- */
+
+.stage-flow {
+  position: relative;
+}
+
+/* the "camera" settles into each new stage's framing */
+.stage-flow--moving .practice__stage {
+  animation: stage-camera 2.4s var(--ease-out);
+}
+
+@keyframes stage-camera {
+  from { transform: scale(1.25) translateY(-4%); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+
+.practice__stage-label {
+  margin-right: 0.4rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 214, 176, 0.5);
+  color: var(--jade);
+  font-size: 0.72rem;
+}
+
+.stage-intro {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.4rem;
+  text-align: center;
+  background: rgba(14, 16, 34, 0.72);
+  animation: rise-in 600ms var(--ease-out);
+  z-index: 5;
+}
+
+.stage-intro p {
+  margin: 0;
+}
+
+.stage-intro__n {
+  color: var(--jade);
+  letter-spacing: 0.1em;
+}
+
+.stage-intro__title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-flow--moving .practice__stage { animation: none; }
+}
+
+/* ---------- 六脈 3D arm ---------- */
+
+.liumai__stage {
+  position: relative;
+}
+
+.arm-3d-wrap {
+  position: relative;
+  width: min(92vw, 360px);
+  height: min(68vh, 560px);
+}
+
+.arm-3d {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.arm-3d:active {
+  cursor: grabbing;
+}

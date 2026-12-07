@@ -150,3 +150,12 @@ describe('六脈神劍', () => {
     expect(findSword(undefined).id).toBe('shaoshang')
   })
 })
+
+test('every sword is linked to drawn nerves', async () => {
+  const { NERVES, SWORD_NERVES } = await import('./nerves')
+  const ids = new Set(NERVES.map((n) => n.id))
+  SWORDS.forEach((s) => {
+    expect(SWORD_NERVES[s.id]?.length, s.id).toBeGreaterThan(0)
+    SWORD_NERVES[s.id].forEach((n) => expect(ids.has(n), `${s.id}: ${n}`).toBe(true))
+  })
+})

@@ -1,11 +1,16 @@
-import { useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useMemo, useState, type CSSProperties } from 'react'
 import { FIGURE_VIEWBOX, placeLabel, shortName } from '../components/figureLabels'
 import { ArmFigure } from '../components/figures/ArmFigure'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { getAcupoint, pointIn } from '../data/acupoints'
 import { armPath, findSword, fromFingertip, swordRoutineId, SWORDS, type Sword } from '../data/liumai'
+import { NERVES, SWORD_NERVES } from '../data/nerves'
 import { smoothPath, type Point } from '../engine/geometry'
 import { useI18n } from '../i18n/I18nProvider'
+import { prefersReducedMotion, supportsWebGL } from '../lib/device'
+
+// three.js loads only when the 3D view opens
+const Arm3D = lazy(() => import('../components/Arm3D'))
 
 const RAY_LENGTH = 46
 
@@ -31,7 +36,40 @@ function rayEnd(sword: Sword): Point {
   return { x: tip.x + (dx / len) * RAY_LENGTH, y: tip.y + (dy / len) * RAY_LENGTH }
 }
 
-function ChannelFigure({ selected, onSelect }: { selected: Sword; onSelect: (s: Sword) => void }) {
+/** Spec §5.3: the nerves the selected channel is linked to light up; the rest stay faint. */
+function NerveLayer({ selected }: { selected: Sword }) {
+  const { pick } = useI18n()
+  const linked = new Set(SWORD_NERVES[selected.id] ?? [])
+  return (
+    <g className="nerves" data-testid="nerves">
+      {NERVES.map((n) => {
+        const isOn = linked.has(n.id)
+        return (
+          <g key={n.id} className={isOn ? 'nerve nerve--on' : 'nerve'}>
+            {n.segments.map((seg, i) => (
+              <path key={i} className={seg.isBack ? 'nerve__line nerve__line--back' : 'nerve__line'} d={smoothPath(seg.points)} />
+            ))}
+            {isOn && (
+              <text className="nerve__label" x={n.labelAt.x} y={n.labelAt.y} textAnchor="middle">
+                {pick(n.name)}
+              </text>
+            )}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+function ChannelFigure({
+  selected,
+  showNerves,
+  onSelect,
+}: {
+  selected: Sword
+  showNerves: boolean
+  onSelect: (s: Sword) => void
+}) {
   const { pick } = useI18n()
   const tip = pointIn(selected.pointId, 'arm')
   const ray = rayEnd(selected)
@@ -64,6 +102,7 @@ function ChannelFigure({ selected, onSelect }: { selected: Sword; onSelect: (s: 
         />
         <line className="lm-ray" x1={tip.x} y1={tip.y} x2={ray.x} y2={ray.y} />
       </g>
+      {showNerves && <NerveLayer selected={selected} />}
       <g key={`k-${selected.id}`} className="lm-keypoints" style={{ color: selected.color }}>
         {selected.keyPoints.map((id) => {
           const p = pointIn(id, 'arm')
@@ -100,6 +139,12 @@ function ChannelFigure({ selected, onSelect }: { selected: Sword; onSelect: (s: 
 export function LiuMai({ initialId, onAtlas, onBack, onPractice }: LiuMaiProps) {
   const { t, pick } = useI18n()
   const [sword, setSword] = useState<Sword>(() => findSword(initialId))
+  const [showNerves, setShowNerves] = useState(false)
+  const hasWebGL = useMemo(() => supportsWebGL(), [])
+  const reducedMotion = useMemo(() => prefersReducedMotion(), [])
+  const [is3D, set3D] = useState(false)
+  const [has3DFailed, set3DFailed] = useState(false)
+  const can3D = hasWebGL && !has3DFailed
   const point = getAcupoint(sword.pointId)
 
   return (
@@ -108,8 +153,45 @@ export function LiuMai({ initialId, onAtlas, onBack, onPractice }: LiuMaiProps) 
       <p className="learn__intro">{t('lm.intro')}</p>
 
       <div className="liumai__stage">
-        <ChannelFigure selected={sword} onSelect={setSword} />
-        <p className="liumai__legend muted small">{t('lm.legend')}</p>
+        {can3D && (
+          <button
+            type="button"
+            className={is3D ? 'view-toggle view-toggle--on' : 'view-toggle'}
+            aria-pressed={is3D}
+            onClick={() => set3D((on) => !on)}
+          >
+            {t(is3D ? 'practice.view3d.flat' : 'lm.view3d')}
+          </button>
+        )}
+        {is3D ? (
+          <Suspense fallback={<ChannelFigure selected={sword} showNerves={false} onSelect={setSword} />}>
+            <div className="arm-3d-wrap">
+              <Arm3D
+                selectedId={sword.id}
+                reducedMotion={reducedMotion}
+                onUnsupported={() => {
+                  set3DFailed(true)
+                  set3D(false)
+                }}
+              />
+              <p className="view3d-hint">{t('practice.view3d.hint')}</p>
+            </div>
+          </Suspense>
+        ) : (
+          <ChannelFigure selected={sword} showNerves={showNerves} onSelect={setSword} />
+        )}
+        <p className="liumai__legend muted small">{t(is3D ? 'lm.legend3d' : 'lm.legend')}</p>
+        {!is3D && (
+        <button
+          type="button"
+          className={showNerves ? 'nerve-toggle nerve-toggle--on' : 'nerve-toggle'}
+          aria-pressed={showNerves}
+          onClick={() => setShowNerves((on) => !on)}
+        >
+          {t('lm.nerves.toggle')}
+        </button>
+        )}
+        {showNerves && !is3D && <p className="muted small liumai__legend">{t('lm.nerves.note')}</p>}
       </div>
 
       <div className="sword-chips" role="group" aria-label={t('lm.pick')}>

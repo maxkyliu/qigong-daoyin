@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { SWORDS } from '../data/liumai'
 import { BA_MAI_STAGES } from '../data/routines-bamai'
-import { ROUTINES, XIAO_ZHOU_TIAN } from '../data/routines'
+import { routineTitleKey, XIAO_ZHOU_TIAN } from '../data/routines'
 import { useI18n } from '../i18n/I18nProvider'
 import type { MessageKey } from '../i18n/translate'
 import type { SessionRecord } from '../lib/settings'
@@ -19,13 +19,13 @@ const countByRoutine = (history: readonly SessionRecord[]): ReadonlyMap<string, 
 export function Home({ history, go }: HomeProps) {
   const { t, lang } = useI18n()
   const lastSession = history.at(-1)
-  const lastRoutine = ROUTINES.find((r) => r.id === lastSession?.routineId)
+  const lastTitle = routineTitleKey(lastSession?.routineId)
   const counts = countByRoutine(history)
   const last = lastSession
-    ? t(lastRoutine ? 'home.lastSession.routine' : 'home.lastSession', {
+    ? t(lastTitle ? 'home.lastSession.routine' : 'home.lastSession', {
         date: new Date(lastSession.endedAt).toLocaleDateString(lang === 'en' ? 'en' : 'zh-TW'),
         cycles: lastSession.cycles,
-        routine: lastRoutine ? t(lastRoutine.titleKey as MessageKey) : '',
+        routine: lastTitle ? t(lastTitle as MessageKey) : '',
       })
     : null
 
@@ -37,7 +37,11 @@ export function Home({ history, go }: HomeProps) {
         </p>
         <h1>{t('app.title')}</h1>
         <p className="home__subtitle">{t('app.subtitle')}</p>
-        {last && <p className="home__last muted small">{last}</p>}
+        {last && (
+          <button type="button" className="link-button home__last" onClick={() => go('history')}>
+            {last} ›
+          </button>
+        )}
       </header>
 
       <section className="routine-card">
@@ -75,6 +79,9 @@ export function Home({ history, go }: HomeProps) {
           ))}
         </ol>
         <div className="routine-card__actions">
+          <button type="button" className="btn btn--primary" onClick={() => go('flow', false, 'bamai')}>
+            {t('home.bamai.flow')}
+          </button>
           <button type="button" className="btn" onClick={() => go('learn', false, 'bamai')}>
             {t('home.learn')}
           </button>
@@ -112,6 +119,9 @@ export function Home({ history, go }: HomeProps) {
       </section>
 
       <nav className="home__links">
+        <button type="button" className="link-button" onClick={() => go('history')}>
+          {t('nav.history')}
+        </button>
         <button type="button" className="link-button" onClick={() => go('atlas')}>
           {t('nav.atlas')}
         </button>

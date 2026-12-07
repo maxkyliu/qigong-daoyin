@@ -28,13 +28,13 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
-        // the 3D view (three.js) is cached the first time it is opened, not installed up front
-        globIgnores: ['**/Body3D-*.js'],
+        // the 3D views (three.js) are cached the first time one is opened, not installed up front
+        globIgnores: ['**/Body3D-*.js', '**/Arm3D-*.js', '**/three3d-*.js'],
         runtimeCaching: [
           {
-            urlPattern: /\/assets\/Body3D-.*\.js$/,
+            urlPattern: /\/assets\/(Body3D|Arm3D|three3d)-.*\.js$/,
             handler: 'CacheFirst',
-            options: { cacheName: 'view-3d', expiration: { maxEntries: 4 } },
+            options: { cacheName: 'view-3d', expiration: { maxEntries: 8 } },
           },
         ],
       },

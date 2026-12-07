@@ -280,4 +280,32 @@ export const en: Record<MessageKey, string> = {
   'practice.view3d.rotate': '360° view',
   'practice.view3d.flat': 'Flat view',
   'practice.view3d.hint': 'Drag to turn',
+
+  'practice.circle.cw': 'Clockwise {n}/{total}',
+  'practice.circle.ccw': 'Counter {n}/{total}',
+
+  'nav.history': 'Practice log',
+  'history.title': 'Practice log',
+  'history.thisWeek': 'Last 7 days',
+  'history.streak': 'Day streak',
+  'history.total': 'Sessions',
+  'history.pulse': 'Pulse before & after practice',
+  'history.pulse.empty': 'No before-and-after readings yet. Measure once before and once after a practice, and the trend appears here.',
+  'history.pulse.focus': '{date}: heart rate {hr0} → {hr1} bpm, RMSSD {v0} → {v1} ms',
+  'history.sessions': 'Sessions',
+  'history.sessions.empty': 'Your sessions will appear here after your first practice.',
+  'history.col.when': 'When',
+  'history.col.routine': 'Practice',
+  'history.col.cycles': 'Cycles',
+  'routine.bamaiFlow.title': 'Eight Meridians · all four stages',
+
+  'lm.nerves.toggle': 'Show nerves',
+  'lm.nerves.note': 'White lines sketch the main arm nerves (dashed on the back of the arm); the lit ones are linked to this channel. Face and neck branches are not drawn.',
+
+  'home.bamai.flow': 'All four stages',
+  'flow.stage': '{n}/{total}',
+  'flow.next': 'Stage {n} of {total}',
+
+  'lm.view3d': '3D view',
+  'lm.legend3d': 'In 3D the hand yin channels run on the palm side (front) of the arm and the hand yang channels on the back; turn it to see.',
 }

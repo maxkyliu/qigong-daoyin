@@ -57,3 +57,20 @@ export function latestComparison(history: readonly PulseRecord[]): PulseComparis
     .findLast((r) => r.moment === 'before' && Date.parse(after.at) - Date.parse(r.at) <= PAIR_WINDOW_MS)
   return before ? { before, after } : null
 }
+
+/**
+ * Every before / after pair, oldest first: each 'after' takes the latest unused 'before'
+ * taken within the pairing window ahead of it.
+ */
+export function pulsePairs(history: readonly PulseRecord[]): PulseComparison[] {
+  const sorted = [...history].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  return sorted.reduce<{ pairs: PulseComparison[]; open: PulseRecord | null }>(
+    (acc, r) => {
+      if (r.moment === 'before') return { ...acc, open: r }
+      const { open } = acc
+      if (!open || Date.parse(r.at) - Date.parse(open.at) > PAIR_WINDOW_MS) return acc
+      return { pairs: [...acc.pairs, { before: open, after: r }], open: null }
+    },
+    { pairs: [], open: null },
+  ).pairs
+}

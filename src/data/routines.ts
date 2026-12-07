@@ -75,6 +75,13 @@ export const ROUTINES: readonly Routine[] = [XIAO_ZHOU_TIAN, ...BA_MAI_STAGES, .
 const ROUTINE_BY_ID: ReadonlyMap<string, Routine> = new Map(ROUTINES.map((r) => [r.id, r]))
 
 /** Look up a routine by id (e.g. from the URL); unknown ids fall back to 小周天. */
+/** Id under which a whole 八脈 run (all four stages in one session) is recorded. */
+export const BAMAI_FLOW_ID = 'bamai-flow'
+
+/** Title of a recorded routine, or null for ids the app no longer knows. */
+export const routineTitleKey = (id: string | undefined): string | null =>
+  id === BAMAI_FLOW_ID ? 'routine.bamaiFlow.title' : ((id && ROUTINE_BY_ID.get(id)?.titleKey) ?? null)
+
 export const findRoutine = (id: string | undefined): Routine => (id && ROUTINE_BY_ID.get(id)) || XIAO_ZHOU_TIAN
 
 export interface CourseStage {

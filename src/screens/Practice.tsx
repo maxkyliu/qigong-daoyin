@@ -5,7 +5,7 @@ import { FlowLayer, type FlowHandle } from '../components/FlowLayer'
 import { LoopBar, type LoopBarHandle } from '../components/LoopBar'
 import { PointCard } from '../components/PointCard'
 import { ACUPOINTS } from '../data/acupoints'
-import { buildTimeline, sampleTimeline } from '../engine/timeline'
+import { buildTimeline, sampleTimeline, swirlCircle, type TimelineOptions } from '../engine/timeline'
 import type { Phase, Routine } from '../engine/types'
 import { useSessionClock } from '../hooks/useSessionClock'
 import { useI18n } from '../i18n/I18nProvider'
@@ -19,8 +19,16 @@ const Body3D = lazy(() => import('../components/Body3D'))
 interface PracticeProps {
   routine: Routine
   settings: Settings
+  /** The session ended: completed, or stopped early after at least one cycle. */
   onFinish: (cyclesDone: number) => void
   onExit: () => void
+  /** Called instead of onFinish when the timeline runs to the end (a continuous run moves to the next stage). */
+  onComplete?: (cyclesDone: number) => void
+  /** Start by itself (later stages of a continuous run). */
+  autoStart?: boolean
+  timelineOptions?: TimelineOptions
+  /** e.g. "2 / 4" in a continuous run. */
+  stageLabel?: string
 }
 
 interface FigurePoints {
@@ -44,14 +52,28 @@ function figurePoints(routine: Routine): FigurePoints {
 interface CoarseState {
   readonly segmentIndex: number
   readonly secondsLeft: number
+  /** During the 百會 swirl: e.g. "cw-2" (second clockwise circle). */
+  readonly circle: string | null
 }
 
-export function Practice({ routine, settings, onFinish, onExit }: PracticeProps) {
+export function Practice({
+  routine,
+  settings,
+  onFinish,
+  onExit,
+  onComplete,
+  autoStart = false,
+  timelineOptions,
+  stageLabel,
+}: PracticeProps) {
   const { t, lang } = useI18n()
-  const timeline = useMemo(() => buildTimeline(routine, settings.ratio, settings.cycles, settings.swirlCircles), [routine, settings])
+  const timeline = useMemo(
+    () => buildTimeline(routine, settings.ratio, settings.cycles, settings.swirlCircles, timelineOptions),
+    [routine, settings, timelineOptions],
+  )
   const flow = useRef<FlowHandle>(null)
   const loopBar = useRef<LoopBarHandle>(null)
-  const [coarse, setCoarse] = useState<CoarseState>({ segmentIndex: 0, secondsLeft: 0 })
+  const [coarse, setCoarse] = useState<CoarseState>({ segmentIndex: 0, secondsLeft: 0, circle: null })
   const [pointId, setPointId] = useState<string | null>(null)
   const [isDizzy, setDizzy] = useState(false)
   /** 鵲橋 switch (spec §5.1): on = tongue stays on the palate all session; off = joins on each exhale. */
@@ -71,13 +93,15 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
       flow.current?.render(sample, time)
       loopBar.current?.render(sample)
       const secondsLeft = Math.ceil(sample.remaining)
+      const sc = sample.segment.step.swirl ? swirlCircle(sample.progress, settings.swirlCircles) : null
+      const circle = sc ? `${sc.direction}-${sc.circle}` : null
       setCoarse((c) =>
-        c.segmentIndex === sample.segmentIndex && c.secondsLeft === secondsLeft
+        c.segmentIndex === sample.segmentIndex && c.secondsLeft === secondsLeft && c.circle === circle
           ? c
-          : { segmentIndex: sample.segmentIndex, secondsLeft },
+          : { segmentIndex: sample.segmentIndex, secondsLeft, circle },
       )
     },
-    [timeline],
+    [timeline, settings.swirlCircles],
   )
 
   const clock = useSessionClock(timeline.total, onFrame)
@@ -110,8 +134,8 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
   useEffect(() => () => void keepAwake(false), [])
 
   useEffect(() => {
-    if (clock.status === 'done') onFinish(timeline.cycles)
-  }, [clock.status, onFinish, timeline.cycles])
+    if (clock.status === 'done') (onComplete ?? onFinish)(timeline.cycles)
+  }, [clock.status, onFinish, onComplete, timeline.cycles])
 
   const handlePoint = useCallback(
     (id: string) => {
@@ -124,6 +148,12 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
     unlockAudio()
     clock.start()
   }
+
+  // a continuous run's next stage starts itself once its transition is over
+  const { start } = clock
+  useEffect(() => {
+    if (autoStart) start()
+  }, [autoStart, start])
 
   const handleReplay = (): void => {
     clock.seek(segment.start)
@@ -144,6 +174,11 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
 
   const { labelIds, dotIds, mirrorIds } = useMemo(() => figurePoints(routine), [routine])
   const cycleNo = Math.min(timeline.cycles, Math.max(1, segment.cycle + 1))
+  const [circleDir, circleNo] = coarse.circle?.split('-') ?? []
+  const circleLabel =
+    isActive && coarse.circle
+      ? t(circleDir === 'cw' ? 'practice.circle.cw' : 'practice.circle.ccw', { n: circleNo, total: settings.swirlCircles })
+      : undefined
   const loopsDone = clock.status === 'done' ? timeline.cycles : Math.max(0, Math.min(timeline.cycles, segment.cycle))
   const stepSecs = useMemo(
     () => new Map(timeline.segments.filter((s) => s.cycle === 0).map((s) => [s.step.id, s.duration])),
@@ -176,7 +211,10 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
         <button type="button" className="link-button" onClick={onExit}>
           ← {t('nav.back')}
         </button>
-        <h1 className="practice__title">{t(routine.titleKey as MessageKey)}</h1>
+        <h1 className="practice__title">
+          {stageLabel && <span className="practice__stage-label">{stageLabel}</span>}
+          {t(routine.titleKey as MessageKey)}
+        </h1>
         <span className="practice__cycle">{isActive ? t('practice.cycle', { n: cycleNo, total: timeline.cycles }) : ''}</span>
       </header>
 
@@ -222,7 +260,13 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
           </button>
         )}
         {isActive && isBridged && <p className="bridge-badge">{t('practice.bridge')}</p>}
-        <BreathDial phase={phase} secondsLeft={coarse.secondsLeft} isActive={isActive} duration={segment.duration} />
+        <BreathDial
+          phase={phase}
+          secondsLeft={coarse.secondsLeft}
+          isActive={isActive}
+          duration={segment.duration}
+          detail={circleLabel}
+        />
       </section>
 
       {routine.loopBar && (

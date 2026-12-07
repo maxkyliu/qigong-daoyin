@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { XIAO_ZHOU_TIAN } from '../data/routines'
-import { buildTimeline, sampleTimeline, stepDuration } from './timeline'
+import { buildTimeline, sampleTimeline, stepDuration, swirlCircle } from './timeline'
 import type { Routine, RoutineStep } from './types'
 
 const step = (id: string, phase: RoutineStep['phase'], extra: Partial<RoutineStep> = {}): RoutineStep => ({
@@ -102,4 +102,12 @@ describe('sampleTimeline', () => {
     expect(end.remaining).toBe(0)
     expect(end.finished).toBe(true)
   })
+})
+
+test('swirlCircle counts N clockwise, then N counter-clockwise', () => {
+  expect(swirlCircle(0, 3)).toEqual({ direction: 'cw', circle: 1 })
+  expect(swirlCircle(0.2, 3)).toEqual({ direction: 'cw', circle: 2 })
+  expect(swirlCircle(0.49, 3)).toEqual({ direction: 'cw', circle: 3 })
+  expect(swirlCircle(0.5, 3)).toEqual({ direction: 'ccw', circle: 1 })
+  expect(swirlCircle(1, 9)).toEqual({ direction: 'ccw', circle: 9 })
 })

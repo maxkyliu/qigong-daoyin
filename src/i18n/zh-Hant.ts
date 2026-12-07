@@ -271,6 +271,34 @@ export const zhHant = {
   'practice.view3d.rotate': '360° 立體',
   'practice.view3d.flat': '平面圖',
   'practice.view3d.hint': '拖曳可旋轉',
+
+  'practice.circle.cw': '順時針 {n}/{total}',
+  'practice.circle.ccw': '逆時針 {n}/{total}',
+
+  'nav.history': '練習紀錄',
+  'history.title': '練習紀錄',
+  'history.thisWeek': '最近 7 天',
+  'history.streak': '連續天數',
+  'history.total': '累計次數',
+  'history.pulse': '練習前後心率',
+  'history.pulse.empty': '還沒有成對的練習前後量度。練習前量一次、練習後再量一次，這裏就會顯示變化趨勢。',
+  'history.pulse.focus': '{date}：心率 {hr0} → {hr1} 次／分，RMSSD {v0} → {v1} ms',
+  'history.sessions': '每次練習',
+  'history.sessions.empty': '完成第一次練習後，紀錄會出現在這裏。',
+  'history.col.when': '時間',
+  'history.col.routine': '功法',
+  'history.col.cycles': '周數',
+  'routine.bamaiFlow.title': '開通八脈法・四階段連續',
+
+  'lm.nerves.toggle': '顯示神經走向',
+  'lm.nerves.note': '白色虛實線為上肢主要神經的示意走向（虛線行於臂後），亮起的是這條經脈對應的神經；頭面與頸部分支未畫出。',
+
+  'home.bamai.flow': '四階段連續練習',
+  'flow.stage': '{n}/{total}',
+  'flow.next': '第 {n} / {total} 階段',
+
+  'lm.view3d': '立體 3D',
+  'lm.legend3d': '立體圖：手三陰經行於手臂掌面（前），手三陽經行於手臂背面（後）；轉動看看。',
 } as const
 
 export type MessageKey = keyof typeof zhHant
