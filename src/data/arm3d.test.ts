@@ -14,7 +14,7 @@ describe('3D arm positions', () => {
   })
 
   test('chest, back and face points use set depths', () => {
-    expect(armPoint3D('tianzong').z).toBeLessThan(-30) // shoulder blade
+    expect(armPoint3D('tianzong').z).toBeLessThan(-20) // shoulder blade
     expect(armPoint3D('yingxiang').z).toBeGreaterThan(20) // beside the nose
     expect(armPoint3D('shuigou')).toMatchObject({ x: 0 })
   })

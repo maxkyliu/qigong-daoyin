@@ -4,6 +4,7 @@ import {
   CatmullRomCurve3,
   CylinderGeometry,
   Group,
+  LatheGeometry,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -11,6 +12,7 @@ import {
   Scene,
   SphereGeometry,
   TubeGeometry,
+  Vector2,
   Vector3,
   WebGLRenderer,
   type BufferGeometry,
@@ -34,14 +36,69 @@ interface Arm3DProps {
   onUnsupported: () => void
 }
 
+/**
+ * Half-widths of the flat arm figure's torso outline, top to bottom, as [half-width, height]
+ * (height = 330 − the flat figure's y): neck base, sloping shoulders, chest, waist, hips.
+ */
+const TORSO_PROFILE: readonly (readonly [number, number])[] = [
+  [0, 193],
+  [14, 192],
+  [32, 190],
+  [56, 186],
+  [78, 180],
+  [92, 172],
+  [97, 162], // shoulder
+  [96, 146],
+  [91, 122], // armpit
+  [88, 92], // chest
+  [82, 54],
+  [74, 18],
+  [70, -6], // waist
+  [73, -34],
+  [80, -62], // hips
+  [80, -82],
+  [72, -98],
+  [52, -108],
+  [0, -112],
+]
+/** Front-to-back depth as a share of width, by height: fuller at the chest and hips, flatter at the waist. */
+const TORSO_DEPTH: readonly (readonly [number, number])[] = [
+  [193, 0.6],
+  [162, 0.42],
+  [92, 0.5],
+  [-6, 0.42],
+  [-62, 0.48],
+  [-112, 0.42],
+]
+
+/** Depth share at a height, interpolated between TORSO_DEPTH stops. */
+function depthAt(y: number): number {
+  const i = TORSO_DEPTH.findIndex(([h]) => h <= y)
+  if (i <= 0) return TORSO_DEPTH[Math.max(i, 0)][1]
+  const [h0, d0] = TORSO_DEPTH[i - 1]
+  const [h1, d1] = TORSO_DEPTH[i]
+  return d0 + ((y - h0) / (h1 - h0)) * (d1 - d0)
+}
+
+/** The torso turned from its outline, then flattened front-to-back to an oval cross-section. */
+function buildTorso(mat: Material): Mesh {
+  const geo = new LatheGeometry(
+    TORSO_PROFILE.map(([r, y]) => new Vector2(r, y)),
+    56,
+  )
+  const pos = geo.attributes.position
+  for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) * depthAt(pos.getY(i)))
+  geo.computeVertexNormals()
+  return new Mesh(geo, mat)
+}
+
 /** Head, chest and the left arm hanging palm-forward, in the arm figure's units (y up). */
 function buildArm(mat: Material): Group {
   const g = new Group()
   const ball = new SphereGeometry(1, 32, 24)
   g.add(ellipsoid(ball, mat, { x: 0, y: 260, z: 2 }, { x: 32, y: 40, z: 34 }))
   g.add(limb(mat, { x: 0, y: 226, z: 0 }, { x: 0, y: 188, z: 0 }, 12))
-  g.add(ellipsoid(ball, mat, { x: 0, y: 100, z: 0 }, { x: 88, y: 95, z: 40 }))
-  g.add(ellipsoid(ball, mat, { x: 0, y: -30, z: 0 }, { x: 78, y: 72, z: 36 }))
+  g.add(buildTorso(mat))
   g.add(ellipsoid(ball, mat, { x: 105, y: 158, z: 0 }, { x: 17, y: 15, z: 17 }))
   g.add(limb(mat, { x: 105, y: 162, z: 0 }, { x: 135, y: 0, z: 0 }, 15))
   g.add(limb(mat, { x: 135, y: 0, z: 0 }, { x: 161, y: -140, z: 0 }, 12))

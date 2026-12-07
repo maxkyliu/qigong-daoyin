@@ -15,10 +15,10 @@ const CENTRE_Y = 330
 
 /** Depth of points off the arm: + front of the body, − back. */
 export const ARM_DEPTH: Readonly<Record<string, number>> = {
-  zhongfu: 30,
-  tianchi: 34,
+  zhongfu: 27, // on the 3D torso's surface (Arm3D TORSO_PROFILE, depth 0.45)
+  tianchi: 26,
   jiquan: 2, // armpit
-  tianzong: -36, // shoulder blade
+  tianzong: -25, // shoulder blade
   quepen: 20,
   futu: 6,
   tianchuang: 0,
