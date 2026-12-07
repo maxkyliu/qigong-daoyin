@@ -26,7 +26,18 @@ export default defineConfig({
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        // the 3D view (three.js) is cached the first time it is opened, not installed up front
+        globIgnores: ['**/Body3D-*.js'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/Body3D-.*\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'view-3d', expiration: { maxEntries: 4 } },
+          },
+        ],
+      },
     }),
   ],
 })

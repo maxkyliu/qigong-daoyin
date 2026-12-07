@@ -176,6 +176,7 @@ export const BM4_ALL: Routine = {
   id: 'bamai4',
   titleKey: 'routine.bm4.title',
   view: 'front',
+  view3d: true,
   backdrop: [CHONG, BELT_UP, ARMS_OUT, ARMS_IN, LEGS_OUT, LEGS_IN],
   prepare: PREPARE,
   cycle: [

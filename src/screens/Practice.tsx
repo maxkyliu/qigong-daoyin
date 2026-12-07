@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BodyFigure } from '../components/BodyFigure'
 import { BreathDial } from '../components/BreathDial'
 import { FlowLayer, type FlowHandle } from '../components/FlowLayer'
@@ -10,8 +10,11 @@ import type { Phase, Routine } from '../engine/types'
 import { useSessionClock } from '../hooks/useSessionClock'
 import { useI18n } from '../i18n/I18nProvider'
 import type { MessageKey } from '../i18n/translate'
-import { chime, keepAwake, prefersReducedMotion, speak, unlockAudio, vibrate } from '../lib/device'
+import { chime, keepAwake, prefersReducedMotion, speak, supportsWebGL, unlockAudio, vibrate } from '../lib/device'
 import type { Settings } from '../lib/settings'
+
+// three.js is large: load it only when the 360° view opens
+const Body3D = lazy(() => import('../components/Body3D'))
 
 interface PracticeProps {
   routine: Routine
@@ -55,6 +58,11 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
   const [bridgeAlways, setBridgeAlways] = useState(false)
   /** Bumped on each replay so the step's cues sound again. */
   const [replays, setReplays] = useState(0)
+  const [has3DFailed, set3DFailed] = useState(false)
+  const hasWebGL = useMemo(() => routine.view3d === true && supportsWebGL(), [routine])
+  const can3D = hasWebGL && !has3DFailed
+  /** Stage 4: the 360° view by default where the device can draw it. */
+  const [is3D, set3D] = useState(can3D)
   const reducedMotion = useMemo(() => prefersReducedMotion(), [])
 
   const onFrame = useCallback(
@@ -142,6 +150,26 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
     [timeline],
   )
 
+  const flatFigure = (
+          <BodyFigure
+            view={routine.view}
+            viewBox={routine.viewBox}
+            labelIds={labelIds}
+            dotIds={dotIds}
+            mirrorIds={mirrorIds}
+            isBridgeActive={isBridged}
+            isGroundingActive={isDizzy}
+          >
+            <FlowLayer
+              ref={flow}
+              routine={routine}
+              swirlTurns={settings.swirlCircles}
+              reducedMotion={reducedMotion}
+              onPointReached={handlePoint}
+            />
+          </BodyFigure>
+  )
+
   return (
     <main className="practice">
       <header className="practice__top">
@@ -153,23 +181,33 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
       </header>
 
       <section className="practice__stage">
-        <BodyFigure
-          view={routine.view}
-          viewBox={routine.viewBox}
-          labelIds={labelIds}
-          dotIds={dotIds}
-          mirrorIds={mirrorIds}
-          isBridgeActive={isBridged}
-          isGroundingActive={isDizzy}
-        >
-          <FlowLayer
-            ref={flow}
-            routine={routine}
-            swirlTurns={settings.swirlCircles}
-            reducedMotion={reducedMotion}
-            onPointReached={handlePoint}
-          />
-        </BodyFigure>
+        {is3D ? (
+          <Suspense fallback={flatFigure}>
+            <Body3D
+              ref={flow}
+              routine={routine}
+              reducedMotion={reducedMotion}
+              onPointReached={handlePoint}
+              onUnsupported={() => {
+                set3DFailed(true)
+                set3D(false)
+              }}
+            />
+            <p className="view3d-hint">{t('practice.view3d.hint')}</p>
+          </Suspense>
+        ) : (
+          flatFigure
+        )}
+        {can3D && (
+          <button
+            type="button"
+            className={is3D ? 'view-toggle view-toggle--on' : 'view-toggle'}
+            aria-pressed={is3D}
+            onClick={() => set3D((on) => !on)}
+          >
+            {t(is3D ? 'practice.view3d.flat' : 'practice.view3d.rotate')}
+          </button>
+        )}
         {routine.view === 'side' && (
           <button
             type="button"

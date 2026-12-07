@@ -112,6 +112,17 @@ export async function keepAwake(on: boolean): Promise<void> {
   }
 }
 
+/** Whether the browser can draw 3D (WebGL). */
+export function supportsWebGL(): boolean {
+  if (typeof WebGLRenderingContext === 'undefined') return false
+  try {
+    const c = document.createElement('canvas')
+    return Boolean(c.getContext('webgl2') ?? c.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
 export function prefersReducedMotion(): boolean {
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 }

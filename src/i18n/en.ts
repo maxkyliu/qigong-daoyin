@@ -276,4 +276,8 @@ export const en: Record<MessageKey, string> = {
   'loop.count': '{n} / {total} loops',
 
   'practice.replay.short': 'Replay',
+
+  'practice.view3d.rotate': '360° view',
+  'practice.view3d.flat': 'Flat view',
+  'practice.view3d.hint': 'Drag to turn',
 }

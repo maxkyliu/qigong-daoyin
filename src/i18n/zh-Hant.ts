@@ -267,6 +267,10 @@ export const zhHant = {
   'loop.count': '已連通 {n} / {total} 周',
 
   'practice.replay.short': '重播',
+
+  'practice.view3d.rotate': '360° 立體',
+  'practice.view3d.flat': '平面圖',
+  'practice.view3d.hint': '拖曳可旋轉',
 } as const
 
 export type MessageKey = keyof typeof zhHant

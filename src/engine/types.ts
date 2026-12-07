@@ -48,6 +48,8 @@ export interface Routine {
   /** Points to label on the figure; defaults to the key points the routine passes through. */
   readonly labels?: readonly string[]
   readonly loopBar?: LoopBarSpec
+  /** Offer the 360° rotating 3D view (spec §5.2 stage 4). */
+  readonly view3d?: boolean
   /** Channels drawn lit the whole time (stage 4: all eight meridians open). */
   readonly backdrop?: readonly RoutineStep[]
   readonly prepare: RoutineStep
