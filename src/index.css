@@ -1137,3 +1137,272 @@ a {
   font-weight: 500;
   color: var(--paper-dim);
 }
+
+/* ---------- 研究怎麼說 (research) ---------- */
+
+.routine-card--research {
+  border-color: rgba(125, 140, 255, 0.24);
+  background: linear-gradient(160deg, rgba(30, 40, 82, 0.88), rgba(22, 25, 50, 0.92));
+}
+
+.routine-card--research::after {
+  border-color: rgba(125, 140, 255, 0.2);
+  border-radius: 30%;
+}
+
+.routine-card__tag--science {
+  border-color: rgba(125, 140, 255, 0.5);
+  color: #aab4ff !important;
+}
+
+.claim--strong { --level: var(--jade); }
+.claim--promising { --level: var(--gold); }
+.claim--unproven { --level: #9a93b8; }
+
+.pace-card {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.4rem 0 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: rgba(28, 32, 64, 0.8);
+  border: 1px solid rgba(239, 228, 204, 0.12);
+}
+
+.pace-card--on {
+  border-color: rgba(61, 214, 176, 0.5);
+  box-shadow: 0 0 28px -14px var(--jade);
+}
+
+.pace-card p {
+  margin: 0;
+}
+
+.pace-card__label {
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+}
+
+.pace-card__value strong {
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.pace-card--on .pace-card__value strong {
+  color: var(--jade);
+}
+
+.level-legend {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.level-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.claim__badge {
+  flex: none;
+  justify-self: start;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--level);
+  color: var(--level);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.claim-group {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 0 0.4rem;
+}
+
+.claim-group h2 {
+  font-size: 1.1rem;
+  color: var(--paper-dim);
+}
+
+.claim {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(28, 32, 64, 0.75);
+  border-left: 3px solid var(--level);
+}
+
+.claim h3 {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.claim p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.claim__for-you {
+  color: var(--level);
+}
+
+.claim__sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  font-size: 0.78rem;
+  color: var(--paper-dim);
+}
+
+.claim__sources a {
+  color: var(--paper-dim);
+}
+
+.pulse-cta {
+  margin-top: 1.2rem;
+}
+
+/* ---------- 練習前後心率 (pulse) ---------- */
+
+.pulse .segmented {
+  margin-bottom: 1rem;
+}
+
+.pulse-panel {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(62, 34, 60, 0.7), rgba(22, 25, 50, 0.9));
+  border: 1px solid rgba(255, 93, 108, 0.22);
+}
+
+.pulse-panel p {
+  margin: 0;
+}
+
+.pulse-panel .btn {
+  justify-self: start;
+}
+
+.pulse-panel__count {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+}
+
+.pulse-panel__warn {
+  color: var(--warn);
+}
+
+.pulse-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(239, 228, 204, 0.1);
+  overflow: hidden;
+}
+
+.pulse-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ff5d6c, var(--gold));
+  transition: width 200ms linear;
+}
+
+.pulse-wave {
+  width: 100%;
+  height: 70px;
+}
+
+.pulse-wave polyline {
+  fill: none;
+  stroke: #ff5d6c;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.pulse-tips {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: #d9cfba;
+}
+
+.pulse-result {
+  display: flex;
+  gap: 1.6rem;
+  align-items: baseline;
+}
+
+.pulse-result strong {
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  color: var(--gold);
+}
+
+.pulse-compare,
+.pulse-history {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+.pulse-compare h2,
+.pulse-history h2 {
+  font-size: 1.05rem;
+  color: var(--paper-dim);
+}
+
+.pulse-compare dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+}
+
+.pulse-compare dt {
+  color: var(--paper-dim);
+}
+
+.pulse-compare dd {
+  margin: 0;
+}
+
+.pulse-delta {
+  margin-left: 0.6rem;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  background: rgba(239, 228, 204, 0.08);
+  font-size: 0.85rem;
+}
+
+.pulse-history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+
+.pulse-history li {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.selfcheck__measure {
+  margin-top: 0.6rem;
+}

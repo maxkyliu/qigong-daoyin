@@ -61,6 +61,20 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: '關衝劍' })).toBeInTheDocument()
   })
 
+  test('研究怎麼說 opens from Home; after practice the self-check can go straight to an "after" pulse reading', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true }))
+    const { unmount } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: '看研究' }))
+    expect(await screen.findByRole('heading', { name: '研究怎麼說', level: 1 })).toBeInTheDocument()
+    unmount()
+
+    window.location.hash = '#/selfcheck'
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: '儲存並量練習後心率' }))
+    expect(screen.getByRole('radio', { name: '練習後' })).toHaveAttribute('aria-checked', 'true')
+    expect(JSON.parse(localStorage.getItem('qigong.history.v1') ?? '[]')).toHaveLength(1)
+  })
+
   test('sources screen lists all ten references with safe external links', () => {
     localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true }))
     window.location.hash = '#/sources'

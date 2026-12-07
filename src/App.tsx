@@ -7,6 +7,8 @@ import { Home } from './screens/Home'
 import { Learn } from './screens/Learn'
 import { LiuMai } from './screens/LiuMai'
 import { Practice } from './screens/Practice'
+import { Pulse } from './screens/Pulse'
+import { Research } from './screens/Research'
 import { Safety } from './screens/Safety'
 import { SelfCheck } from './screens/SelfCheck'
 import { SettingsScreen } from './screens/SettingsScreen'
@@ -31,9 +33,17 @@ export default function App() {
     [go],
   )
 
-  const handleSaveCheck = (feelings: readonly string[]): void => {
+  const saveCheck = (feelings: readonly string[]): void =>
     setHistory(appendHistory({ endedAt: new Date().toISOString(), cycles: pendingCycles, feelings }))
+
+  const handleSaveCheck = (feelings: readonly string[]): void => {
+    saveCheck(feelings)
     go('home', true)
+  }
+
+  const handleMeasureAfter = (feelings: readonly string[]): void => {
+    saveCheck(feelings)
+    go('pulse', true, 'after')
   }
 
   // each screen opens at its top, not wherever the previous one was scrolled
@@ -55,13 +65,17 @@ export default function App() {
         return <Practice key={routine.id} routine={routine} settings={settings} onFinish={handleFinish} onExit={home} />
       }
       case 'selfcheck':
-        return <SelfCheck onSave={handleSaveCheck} />
+        return <SelfCheck onSave={handleSaveCheck} onMeasure={handleMeasureAfter} />
       case 'settings':
         return <SettingsScreen settings={settings} onChange={updateSettings} onBack={home} />
       case 'safety':
         return <Safety isFirstRun={false} onAccept={home} onBack={home} />
       case 'liumai':
         return <LiuMai initialId={arg} onBack={home} onPractice={(id) => go('practice', false, id)} />
+      case 'research':
+        return <Research ratio={settings.ratio} onBack={home} onPulse={() => go('pulse')} />
+      case 'pulse':
+        return <Pulse key={arg ?? 'auto'} initialMoment={arg === 'after' || arg === 'before' ? arg : undefined} onBack={home} />
       case 'sources':
         return <Sources onBack={home} />
       default:

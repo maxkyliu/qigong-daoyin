@@ -84,6 +84,20 @@ export function Home({ lastSession, go }: HomeProps) {
         </div>
       </section>
 
+      <section className="routine-card routine-card--research" aria-labelledby="research-title">
+        <p className="routine-card__tag routine-card__tag--science">{t('home.research.tag')}</p>
+        <h2 id="research-title">{t('home.research')}</h2>
+        <p>{t('home.research.desc')}</p>
+        <div className="routine-card__actions">
+          <button type="button" className="btn" onClick={() => go('research')}>
+            {t('home.research.open')}
+          </button>
+          <button type="button" className="btn" onClick={() => go('pulse')}>
+            {t('home.pulse')}
+          </button>
+        </div>
+      </section>
+
       <nav className="home__links">
         <button type="button" className="link-button" onClick={() => go('settings')}>
           {t('nav.settings')}

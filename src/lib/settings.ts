@@ -84,7 +84,7 @@ export function parseHistory(raw: unknown): SessionRecord[] {
     }))
 }
 
-function readJson(storage: Storage, key: string): unknown {
+export function readJson(storage: Storage, key: string): unknown {
   try {
     const text = storage.getItem(key)
     return text === null ? undefined : JSON.parse(text)
@@ -93,7 +93,7 @@ function readJson(storage: Storage, key: string): unknown {
   }
 }
 
-function writeJson(storage: Storage, key: string, value: unknown): boolean {
+export function writeJson(storage: Storage, key: string, value: unknown): boolean {
   try {
     storage.setItem(key, JSON.stringify(value))
     return true

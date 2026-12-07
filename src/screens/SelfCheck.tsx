@@ -8,9 +8,11 @@ type Feeling = (typeof FEELINGS)[number]
 
 interface SelfCheckProps {
   onSave: (feelings: readonly Feeling[]) => void
+  /** Save, then measure the after-practice pulse. */
+  onMeasure?: (feelings: readonly Feeling[]) => void
 }
 
-export function SelfCheck({ onSave }: SelfCheckProps) {
+export function SelfCheck({ onSave, onMeasure }: SelfCheckProps) {
   const { t } = useI18n()
   const [picked, setPicked] = useState<readonly Feeling[]>([])
 
@@ -42,6 +44,11 @@ export function SelfCheck({ onSave }: SelfCheckProps) {
       <button type="button" className="btn btn--primary btn--wide" onClick={() => onSave(picked)}>
         {t('selfcheck.save')}
       </button>
+      {onMeasure && (
+        <button type="button" className="btn btn--wide selfcheck__measure" onClick={() => onMeasure(picked)}>
+          {t('selfcheck.measure')}
+        </button>
+      )}
     </main>
   )
 }
