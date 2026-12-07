@@ -3,6 +3,7 @@ import { findCourse, findRoutine } from './data/routines'
 import { useHashRoute } from './hooks/useHashRoute'
 import { I18nProvider } from './i18n/I18nProvider'
 import { appendHistory, loadHistory, loadSettings, saveSettings, type SessionRecord, type Settings } from './lib/settings'
+import { Atlas } from './screens/Atlas'
 import { Home } from './screens/Home'
 import { Learn } from './screens/Learn'
 import { LiuMai } from './screens/LiuMai'
@@ -71,7 +72,16 @@ export default function App() {
       case 'safety':
         return <Safety isFirstRun={false} onAccept={home} onBack={home} />
       case 'liumai':
-        return <LiuMai initialId={arg} onBack={home} onPractice={(id) => go('practice', false, id)} />
+        return (
+          <LiuMai
+            initialId={arg}
+            onAtlas={() => go('atlas')}
+            onBack={home}
+            onPractice={(id) => go('practice', false, id)}
+          />
+        )
+      case 'atlas':
+        return <Atlas onBack={home} onOpen={(r, a) => go(r, false, a)} />
       case 'research':
         return <Research ratio={settings.ratio} onBack={home} onPulse={() => go('pulse')} />
       case 'pulse':

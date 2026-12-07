@@ -1078,10 +1078,60 @@ a {
   margin: 0.4rem 0 0.6rem;
 }
 
-.hand-figure {
-  width: min(86vw, 320px);
+.arm-figure {
+  width: min(92vw, 360px);
   height: auto;
-  max-height: 60vh;
+  max-height: 68vh;
+}
+
+.lm-key {
+  fill: currentColor;
+  stroke: var(--ink-800);
+  stroke-width: 0.8;
+}
+
+.lm-keypoints .acupoint-label {
+  animation: rise-in 600ms var(--ease-out) both;
+}
+
+.sword-card h3 {
+  font-size: 0.92rem;
+  color: var(--paper-dim);
+  margin-top: 0.2rem;
+}
+
+.sword-card__route {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
+.key-points {
+  margin: 0;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.key-points li::marker {
+  color: var(--sword);
+}
+
+.key-points strong {
+  font-family: var(--font-serif);
+  color: var(--sword);
+}
+
+.key-points__code {
+  font-size: 0.72rem;
+  color: var(--paper-dim);
+}
+
+.key-points__effect {
+  display: block;
+  color: #d9cfba;
+  font-size: 0.84rem;
 }
 
 .liumai__legend {
@@ -1521,4 +1571,150 @@ a {
 
 .selfcheck__measure {
   margin-top: 0.6rem;
+}
+
+/* ---------- 經脈穴位總表 (atlas) ---------- */
+
+.atlas-group {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem 0 0.3rem;
+}
+
+.atlas-group h2 {
+  font-size: 1.05rem;
+  color: var(--paper-dim);
+}
+
+.atlas-row {
+  border-radius: var(--radius-sm);
+  background: rgba(28, 32, 64, 0.75);
+  border-left: 3px solid var(--row);
+}
+
+.atlas-row--renDu { --row: var(--gold); }
+.atlas-row--extra { --row: var(--jade); }
+.atlas-row--hand { --row: #ff7eb6; }
+
+.atlas-row summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.atlas-row summary::-webkit-details-marker {
+  display: none;
+}
+
+.atlas-row summary::after {
+  content: '›';
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--paper-dim);
+  transition: transform 200ms;
+}
+
+.atlas-row[open] summary::after {
+  transform: rotate(90deg);
+}
+
+.atlas-row summary:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: -2px;
+}
+
+.atlas-row__name {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  color: var(--row);
+}
+
+.atlas-row__alias {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 0.75rem;
+  color: var(--paper-dim);
+  padding-right: 1.2rem;
+}
+
+.atlas-row__points {
+  grid-column: 1 / -1;
+  font-size: 0.84rem;
+  color: #d9cfba;
+}
+
+.atlas-row__body {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0 1rem 1rem;
+  font-size: 0.9rem;
+}
+
+.atlas-row__body h4 {
+  font-size: 0.82rem;
+  color: var(--paper-dim);
+}
+
+.atlas-row__body p {
+  margin: 0;
+}
+
+.atlas-row__confluent span {
+  color: var(--paper-dim);
+  font-size: 0.82rem;
+}
+
+.atlas-row__body .btn {
+  justify-self: start;
+}
+
+.atlas-points {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.atlas-points th,
+.atlas-points td {
+  padding: 0.45rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid rgba(239, 228, 204, 0.08);
+}
+
+.atlas-points thead th {
+  font-weight: 500;
+  font-size: 0.74rem;
+  color: var(--paper-dim);
+  border-top: 0;
+}
+
+.atlas-points tbody th {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--row);
+}
+
+.atlas-points__code {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.7rem;
+  color: var(--paper-dim);
+}
+
+.atlas-points__loc {
+  display: block;
+  color: var(--paper-dim);
+  font-size: 0.78rem;
+}
+
+.liumai__atlas {
+  margin-top: 1rem;
 }

@@ -177,7 +177,16 @@ describe('LiuMai', () => {
     fireEvent.click(screen.getByRole('button', { name: /中衝劍/ }))
     expect(screen.getByRole('heading', { name: '中衝劍' })).toBeInTheDocument()
     expect(screen.getByText('手厥陰心包經')).toBeInTheDocument()
-    expect(screen.getByText('正中神經末梢')).toBeInTheDocument()
+    expect(screen.getByText('正中神經主幹')).toBeInTheDocument()
+    expect(screen.getByText(/出脅部（天池）/)).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').map((li) => li.querySelector('strong')?.textContent)).toEqual([
+      '天池',
+      '曲澤',
+      '內關',
+      '大陵',
+      '勞宮',
+      '中衝',
+    ])
 
     fireEvent.click(screen.getByRole('button', { name: '指尖吐納練習' }))
     expect(onPractice).toHaveBeenCalledWith('liumai-zhongchong')
@@ -194,7 +203,7 @@ describe('LiuMai', () => {
     expect(screen.getByRole('heading', { name: 'Shaoshang Sword' })).toBeInTheDocument()
   })
 
-  test('fingertip breathing runs on the hand figure', () => {
+  test('fingertip breathing runs on the arm figure with the route lit and key points labelled', () => {
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
     renderIn(
       <Practice
@@ -205,8 +214,9 @@ describe('LiuMai', () => {
       />,
       'en',
     )
-    expect(document.querySelector('.body-figure--hand')).not.toBeNull()
-    expect(screen.getByText('Zhongchong')).toBeInTheDocument()
+    expect(document.querySelector('.body-figure--arm')).not.toBeNull()
+    expect(document.querySelectorAll('.channel-lit').length).toBeGreaterThan(0)
+    ;['Tianchi', 'Neiguan', 'Laogong', 'Zhongchong'].forEach((n) => expect(screen.getByText(n)).toBeInTheDocument())
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     act(() => vi.advanceTimersByTime(9_000)) // past the 8 s preparation
     expect(screen.getByText(/into the fingertip/)).toBeInTheDocument()

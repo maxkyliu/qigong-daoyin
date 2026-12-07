@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 
-export const ROUTES = ['home', 'learn', 'practice', 'selfcheck', 'settings', 'safety', 'sources', 'liumai', 'research', 'pulse'] as const
+export const ROUTES = ['home', 'learn', 'practice', 'selfcheck', 'settings', 'safety', 'sources', 'liumai', 'research', 'pulse', 'atlas'] as const
 export type Route = (typeof ROUTES)[number]
 
 /** Navigate to a route, optionally with one argument (`#/practice/bamai2`) and without a history entry. */

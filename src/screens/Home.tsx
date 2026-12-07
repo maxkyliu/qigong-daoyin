@@ -99,6 +99,9 @@ export function Home({ lastSession, go }: HomeProps) {
       </section>
 
       <nav className="home__links">
+        <button type="button" className="link-button" onClick={() => go('atlas')}>
+          {t('nav.atlas')}
+        </button>
         <button type="button" className="link-button" onClick={() => go('settings')}>
           {t('nav.settings')}
         </button>

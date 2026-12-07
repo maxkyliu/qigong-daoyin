@@ -75,6 +75,16 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('qigong.history.v1') ?? '[]')).toHaveLength(1)
   })
 
+  test('the pathways & acupoints table opens from Home and links back into a 六脈 sword', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en' }))
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Pathways & acupoints' }))
+    expect(await screen.findByRole('heading', { name: 'Pathways & acupoints', level: 1 })).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Small intestine channel (hand taiyang)'))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Animate' }).at(-1) as HTMLElement)
+    expect(await screen.findByRole('heading', { name: 'Shaoze Sword' })).toBeInTheDocument()
+  })
+
   test('sources screen lists all ten references with safe external links', () => {
     localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true }))
     window.location.hash = '#/sources'

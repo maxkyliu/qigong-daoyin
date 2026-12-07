@@ -6,7 +6,7 @@ import type { Routine } from '../engine/types'
 
 const stepsOf = (r: Routine) => [r.prepare, ...r.cycle, r.close, ...(r.backdrop ?? [])]
 import { SOURCES } from './sources'
-import { findSword, SWORDS, swordRoutineId } from './liumai'
+import { armPath, findSword, fromFingertip, SWORDS, swordRoutineId } from './liumai'
 
 describe('routine data', () => {
   test('every point referenced by a routine exists', () => {
@@ -100,26 +100,47 @@ describe('sources', () => {
 })
 
 describe('六脈神劍', () => {
-  test('six swords, one per fingertip point, each channel ending at its sword’s point', () => {
+  test('six swords, one per fingertip point; every key point lies on its route and has a card', () => {
     expect(SWORDS).toHaveLength(6)
     expect(new Set(SWORDS.map((s) => s.pointId)).size).toBe(6)
     SWORDS.forEach((s) => {
-      expect(s.channel.at(-1), s.id).toBe(s.pointId)
-      expect(getAcupoint(s.pointId).key, s.id).toBe(true)
+      expect(s.keyPoints, s.id).toContain(s.pointId)
+      expect(s.pathway, s.id).toContain(s.armStart)
+      s.keyPoints.forEach((id) => {
+        expect(s.pathway, `${s.id}: ${id}`).toContain(id)
+        expect(getAcupoint(id).effect, id).toBeDefined()
+      })
     })
   })
 
-  test('three yin channels on the palm side, three yang on the back', () => {
-    expect(SWORDS.filter((s) => s.isYang).map((s) => s.id)).toEqual(['shangyang', 'guanchong', 'shaoze'])
+  test('yin channels flow chest → fingertip; yang channels fingertip → face', () => {
+    SWORDS.forEach((s) => {
+      const tipEnd = s.isYang ? s.pathway[0] : s.pathway.at(-1)
+      expect(tipEnd, s.id).toBe(s.pointId)
+    })
+    expect(SWORDS.filter((s) => s.isYang).map((s) => s.pathway.at(-1))).toEqual(['yingxiang', 'sizhukong', 'tinggong'])
+    expect(SWORDS.filter((s) => !s.isYang).map((s) => s.pathway[0])).toEqual(['zhongfu', 'tianchi', 'jiquan'])
   })
 
-  test('fingertip breathing: inhale along the channel into the tip, exhale resting on the tip', () => {
+  test('traced from the fingertip; the arm path runs from chest or shoulder into the fingertip', () => {
+    SWORDS.forEach((s) => {
+      expect(fromFingertip(s)[0], s.id).toBe(s.pointId)
+      const arm = armPath(s)
+      expect(arm[0], s.id).toBe(s.armStart)
+      expect(arm.at(-1), s.id).toBe(s.pointId)
+    })
+    expect(armPath(findSword('shangyang'))).toEqual(['jianyu', 'binao', 'quchi', 'shousanli', 'yangxi', 'hegu', 'shangyang'])
+  })
+
+  test('fingertip breathing: inhale along the arm into the tip, exhale on the tip, whole route lit and key points labelled', () => {
     SWORDS.forEach((s) => {
       const r = findRoutine(swordRoutineId(s))
-      expect(r.view).toBe('hand')
+      expect(r.view).toBe('arm')
       const [inhale, exhale] = r.cycle
-      expect(inhale).toMatchObject({ phase: 'inhale', points: s.channel })
+      expect(inhale).toMatchObject({ phase: 'inhale', points: armPath(s) })
       expect(exhale).toMatchObject({ phase: 'exhale', points: [s.pointId] })
+      expect(r.backdrop?.[0].points).toEqual(s.pathway)
+      expect(r.labels).toEqual(expect.arrayContaining([...s.keyPoints]))
     })
   })
 

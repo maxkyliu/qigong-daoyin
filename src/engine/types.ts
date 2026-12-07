@@ -31,7 +31,7 @@ export interface RoutineStep {
 }
 
 /** Which body figure a routine is drawn on. */
-export type BodyView = 'side' | 'front' | 'hand'
+export type BodyView = 'side' | 'front' | 'arm'
 
 export interface Routine {
   readonly id: string
@@ -39,6 +39,8 @@ export interface Routine {
   readonly view: BodyView
   /** SVG viewBox; defaults to the full figure for the view. */
   readonly viewBox?: string
+  /** Points to label on the figure; defaults to the key points the routine passes through. */
+  readonly labels?: readonly string[]
   /** Channels drawn lit the whole time (stage 4: all eight meridians open). */
   readonly backdrop?: readonly RoutineStep[]
   readonly prepare: RoutineStep

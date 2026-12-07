@@ -1,7 +1,7 @@
 import type { Point } from '../engine/geometry'
 import type { BodyView } from '../engine/types'
 import { EIGHT_MERIDIAN_POINTS } from './acupoints-bamai'
-import { HAND_POINTS } from './acupoints-hand'
+import { ARM_POINTS } from './acupoints-arm'
 
 export interface Bilingual {
   readonly zh: string
@@ -17,8 +17,8 @@ export interface Acupoint {
   readonly side?: Point
   /** Position in the front-view figure (same box, midline x = 150; the figure's left side, drawn on the right). */
   readonly front?: Point
-  /** Position in the hand figure (六脈神劍 page; elbow at the bottom, palm towards you). */
-  readonly hand?: Point
+  /** Position in the arm figure (六脈神劍: head, left chest and arm, palm forward). */
+  readonly arm?: Point
   /** Shows an info card when the flow reaches it. */
   readonly key?: boolean
   readonly location?: Bilingual
@@ -117,6 +117,7 @@ const list: readonly Acupoint[] = [
     name: { zh: '人中（水溝）', en: 'Renzhong (Shuigou)' },
     code: 'GV26',
     side: { x: 188, y: 91 },
+    arm: { x: 100, y: 90 },
     location: { zh: '人中溝上三分之一處', en: 'Upper third of the philtrum' },
   },
   {
@@ -196,7 +197,7 @@ const list: readonly Acupoint[] = [
     cue: { zh: '引火歸元、接地安神：感受腳底與地面相接', en: 'Draw the fire down, ground the spirit: feel the soles meet the ground' },
   },
   ...EIGHT_MERIDIAN_POINTS,
-  ...HAND_POINTS,
+  ...ARM_POINTS,
 ]
 
 export const ACUPOINTS: ReadonlyMap<string, Acupoint> = new Map(list.map((p) => [p.id, p]))

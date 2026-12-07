@@ -31,7 +31,7 @@ function figurePoints(routine: Routine): FigurePoints {
   const all = [...steps, ...(routine.backdrop ?? [])]
   const unique = (ids: readonly string[]): string[] => [...new Set(ids)]
   return {
-    labelIds: unique(steps.flatMap((s) => s.points)).filter((id) => ACUPOINTS.get(id)?.key),
+    labelIds: routine.labels ?? unique(steps.flatMap((s) => s.points)).filter((id) => ACUPOINTS.get(id)?.key),
     dotIds: unique(all.flatMap((s) => s.points)),
     mirrorIds: new Set(all.filter((s) => s.mirror).flatMap((s) => s.points)),
   }
@@ -100,9 +100,12 @@ export function Practice({ routine, settings, onFinish, onExit }: PracticeProps)
     if (clock.status === 'done') onFinish(timeline.cycles)
   }, [clock.status, onFinish, timeline.cycles])
 
-  const handlePoint = useCallback((id: string) => {
-    if (ACUPOINTS.get(id)?.key) setPointId(id)
-  }, [])
+  const handlePoint = useCallback(
+    (id: string) => {
+      if (ACUPOINTS.get(id)?.key || routine.labels?.includes(id)) setPointId(id)
+    },
+    [routine],
+  )
 
   const handleStart = (): void => {
     unlockAudio()
