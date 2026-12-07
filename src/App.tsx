@@ -1,0 +1,73 @@
+import { useCallback, useEffect, useState } from 'react'
+import { findCourse, findRoutine } from './data/routines'
+import { useHashRoute } from './hooks/useHashRoute'
+import { I18nProvider } from './i18n/I18nProvider'
+import { appendHistory, loadHistory, loadSettings, saveSettings, type SessionRecord, type Settings } from './lib/settings'
+import { Home } from './screens/Home'
+import { Learn } from './screens/Learn'
+import { LiuMai } from './screens/LiuMai'
+import { Practice } from './screens/Practice'
+import { Safety } from './screens/Safety'
+import { SelfCheck } from './screens/SelfCheck'
+import { SettingsScreen } from './screens/SettingsScreen'
+import { Sources } from './screens/Sources'
+
+export default function App() {
+  const [settings, setSettings] = useState<Settings>(() => loadSettings())
+  const [history, setHistory] = useState<readonly SessionRecord[]>(() => loadHistory())
+  const [pendingCycles, setPendingCycles] = useState(0)
+  const [route, go, arg] = useHashRoute()
+
+  const updateSettings = useCallback((s: Settings) => {
+    setSettings(s)
+    saveSettings(s)
+  }, [])
+
+  const handleFinish = useCallback(
+    (cycles: number) => {
+      setPendingCycles(cycles)
+      go('selfcheck', true)
+    },
+    [go],
+  )
+
+  const handleSaveCheck = (feelings: readonly string[]): void => {
+    setHistory(appendHistory({ endedAt: new Date().toISOString(), cycles: pendingCycles, feelings }))
+    go('home', true)
+  }
+
+  // each screen opens at its top, not wherever the previous one was scrolled
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [route, arg])
+
+  const home = (): void => go('home')
+
+  const screen = (() => {
+    if (!settings.safetyAccepted) {
+      return <Safety isFirstRun onAccept={() => updateSettings({ ...settings, safetyAccepted: true })} onBack={home} />
+    }
+    switch (route) {
+      case 'learn':
+        return <Learn course={findCourse(arg)} onBack={home} onPractice={(id) => go('practice', false, id)} />
+      case 'practice': {
+        const routine = findRoutine(arg)
+        return <Practice key={routine.id} routine={routine} settings={settings} onFinish={handleFinish} onExit={home} />
+      }
+      case 'selfcheck':
+        return <SelfCheck onSave={handleSaveCheck} />
+      case 'settings':
+        return <SettingsScreen settings={settings} onChange={updateSettings} onBack={home} />
+      case 'safety':
+        return <Safety isFirstRun={false} onAccept={home} onBack={home} />
+      case 'liumai':
+        return <LiuMai initialId={arg} onBack={home} onPractice={(id) => go('practice', false, id)} />
+      case 'sources':
+        return <Sources onBack={home} />
+      default:
+        return <Home lastSession={history.at(-1)} go={go} />
+    }
+  })()
+
+  return <I18nProvider lang={settings.lang}>{screen}</I18nProvider>
+}

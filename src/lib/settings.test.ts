@@ -1,0 +1,65 @@
+import { beforeEach, describe, expect, test } from 'vitest'
+import {
+  DEFAULT_SETTINGS,
+  appendHistory,
+  loadHistory,
+  loadSettings,
+  parseHistory,
+  parseSettings,
+  saveSettings,
+} from './settings'
+
+describe('parseSettings', () => {
+  test('defaults to Traditional Chinese and beginner rhythm', () => {
+    expect(parseSettings(undefined)).toEqual(DEFAULT_SETTINGS)
+    expect(DEFAULT_SETTINGS.lang).toBe('zh-Hant')
+    expect(DEFAULT_SETTINGS.ratio.hold).toBe(0)
+  })
+
+  test('clamps out-of-range numbers and ignores bad types', () => {
+    const s = parseSettings({ lang: 'fr', ratio: { inhale: 99, hold: -3, exhale: 'x' }, cycles: 0.4, sound: 'yes' })
+    expect(s.lang).toBe('zh-Hant')
+    expect(s.ratio).toEqual({ inhale: 12, hold: 0, exhale: 6 })
+    expect(s.cycles).toBe(1)
+    expect(s.sound).toBe(true)
+  })
+
+  test('keeps valid values', () => {
+    const s = parseSettings({ ...DEFAULT_SETTINGS, lang: 'en', cycles: 18, voice: true })
+    expect(s.lang).toBe('en')
+    expect(s.cycles).toBe(18)
+    expect(s.voice).toBe(true)
+  })
+})
+
+describe('parseHistory', () => {
+  test('drops malformed entries', () => {
+    const h = parseHistory([
+      { endedAt: '2026-12-06T10:00:00Z', cycles: 9, feelings: ['warm', 3] },
+      { endedAt: 'not a date', cycles: 1 },
+      'junk',
+    ])
+    expect(h).toEqual([{ endedAt: '2026-12-06T10:00:00Z', cycles: 9, feelings: ['warm'] }])
+    expect(parseHistory({})).toEqual([])
+  })
+})
+
+describe('storage round trip', () => {
+  beforeEach(() => localStorage.clear())
+
+  test('saves and loads settings', () => {
+    saveSettings({ ...DEFAULT_SETTINGS, lang: 'en' })
+    expect(loadSettings().lang).toBe('en')
+  })
+
+  test('survives corrupt JSON', () => {
+    localStorage.setItem('qigong.settings.v1', '{nope')
+    expect(loadSettings()).toEqual(DEFAULT_SETTINGS)
+  })
+
+  test('appends history', () => {
+    appendHistory({ endedAt: '2026-12-06T10:00:00Z', cycles: 3, feelings: [] })
+    appendHistory({ endedAt: '2026-12-06T11:00:00Z', cycles: 9, feelings: ['relaxed'] })
+    expect(loadHistory().map((r) => r.cycles)).toEqual([3, 9])
+  })
+})

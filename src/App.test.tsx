@@ -1,0 +1,84 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, test } from 'vitest'
+import App from './App'
+import { parseRoute, parseRouteArg } from './hooks/useHashRoute'
+
+beforeEach(() => {
+  localStorage.clear()
+  window.location.hash = ''
+})
+
+describe('App', () => {
+  test('first launch shows the safety notice in Traditional Chinese, then home', () => {
+    render(<App />)
+    expect(screen.getByRole('heading', { name: '練習前請閱讀' })).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('zh-Hant-TW')
+
+    fireEvent.click(screen.getByRole('button', { name: '我已了解，開始使用' }))
+    expect(screen.getByRole('heading', { name: '氣功導引' })).toBeInTheDocument()
+  })
+
+  test('switching to English in settings persists and translates the UI', () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true }))
+    window.location.hash = '#/settings'
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('radio', { name: 'English' }))
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('qigong.settings.v1') ?? '{}').lang).toBe('en')
+  })
+
+  test('practice screen renders the figure and a start button', () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en' }))
+    window.location.hash = '#/practice'
+    render(<App />)
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+    expect(screen.getByText('Baihui')).toBeInTheDocument()
+  })
+
+  test('a 八脈 stage opens from the URL on the front figure; unknown ids fall back to 小周天', () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en' }))
+    window.location.hash = '#/practice/bamai2'
+    const { unmount } = render(<App />)
+    expect(screen.getByRole('heading', { name: 'Eight Meridians 2 · Belt & arms' })).toBeInTheDocument()
+    expect(screen.getByText('Laogong')).toBeInTheDocument()
+    unmount()
+
+    window.location.hash = '#/practice/nope'
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Microcosmic Orbit (Ren & Du)' })).toBeInTheDocument()
+  })
+
+  test('六脈神劍 opens from Home and from a link to one sword', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true }))
+    const { unmount } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: '認識六脈' }))
+    expect(await screen.findByRole('heading', { name: '六脈神劍', level: 1 })).toBeInTheDocument()
+    unmount()
+
+    window.location.hash = '#/liumai/guanchong'
+    render(<App />)
+    expect(screen.getByRole('heading', { name: '關衝劍' })).toBeInTheDocument()
+  })
+
+  test('sources screen lists all ten references with safe external links', () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true }))
+    window.location.hash = '#/sources'
+    render(<App />)
+    expect(screen.getAllByRole('listitem')).toHaveLength(10)
+    screen.getAllByRole('link').forEach((a) => expect(a).toHaveAttribute('rel', 'noopener noreferrer'))
+  })
+})
+
+test('parseRoute falls back to home for unknown hashes', () => {
+  expect(parseRoute('#/learn')).toBe('learn')
+  expect(parseRoute('#/../../etc')).toBe('home')
+  expect(parseRoute('')).toBe('home')
+  expect(parseRoute('#/practice/bamai3')).toBe('practice')
+})
+
+test('parseRouteArg accepts short slugs only', () => {
+  expect(parseRouteArg('#/practice/bamai3')).toBe('bamai3')
+  expect(parseRouteArg('#/practice')).toBeUndefined()
+  expect(parseRouteArg('#/practice/<script>')).toBeUndefined()
+})

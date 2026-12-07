@@ -1,0 +1,64 @@
+import type { BreathRatio, Routine, RoutineStep, Timeline, TimelineSample, TimelineSegment } from './types'
+
+export function stepDuration(step: RoutineStep, ratio: BreathRatio): number {
+  if (step.fixedSecs !== undefined) return step.fixedSecs
+  switch (step.phase) {
+    case 'inhale':
+      return ratio.inhale
+    case 'hold':
+      return ratio.hold
+    case 'exhale':
+      return ratio.exhale
+    default:
+      return ratio.inhale + ratio.exhale
+  }
+}
+
+function validate(ratio: BreathRatio, cycles: number): void {
+  if (!(ratio.inhale > 0) || !(ratio.exhale > 0)) throw new RangeError('inhale and exhale must be > 0')
+  if (!(ratio.hold >= 0)) throw new RangeError('hold must be >= 0')
+  if (!Number.isInteger(cycles) || cycles < 1) throw new RangeError('cycles must be a positive integer')
+}
+
+/** Lays out prepare → N × cycle → close as contiguous segments. Zero-length steps are dropped. */
+export function buildTimeline(routine: Routine, ratio: BreathRatio, cycles: number): Timeline {
+  validate(ratio, cycles)
+
+  const ordered: ReadonlyArray<{ step: RoutineStep; cycle: number }> = [
+    { step: routine.prepare, cycle: -1 },
+    ...Array.from({ length: cycles }, (_, c) => routine.cycle.map((step) => ({ step, cycle: c }))).flat(),
+    { step: routine.close, cycle: cycles },
+  ]
+
+  const segments = ordered
+    .map((o) => ({ ...o, duration: stepDuration(o.step, ratio) }))
+    .filter((o) => o.duration > 0)
+    .reduce<TimelineSegment[]>((acc, o) => {
+      const prev = acc.at(-1)
+      const start = prev ? prev.start + prev.duration : 0
+      return [...acc, { step: o.step, cycle: o.cycle, start, duration: o.duration }]
+    }, [])
+
+  const last = segments.at(-1)
+  return { segments, total: last ? last.start + last.duration : 0, cycles }
+}
+
+export function sampleTimeline(timeline: Timeline, t: number): TimelineSample {
+  const { segments, total } = timeline
+  if (t >= total) {
+    const segmentIndex = segments.length - 1
+    return { segmentIndex, segment: segments[segmentIndex], progress: 1, remaining: 0, finished: true }
+  }
+  const time = Math.max(0, t)
+  const found = segments.findIndex((s) => time < s.start + s.duration)
+  const segmentIndex = found === -1 ? segments.length - 1 : found
+  const segment = segments[segmentIndex]
+  const elapsed = time - segment.start
+  return {
+    segmentIndex,
+    segment,
+    progress: Math.min(1, elapsed / segment.duration),
+    remaining: segment.duration - elapsed,
+    finished: false,
+  }
+}

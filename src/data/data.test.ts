@@ -1,0 +1,129 @@
+import { describe, expect, test } from 'vitest'
+import { ACUPOINTS, getAcupoint, mirrorPoint, pointIn } from './acupoints'
+import { BA_MAI_STAGES, BM2_BELT_ARMS, BM3_LEGS } from './routines-bamai'
+import { COURSES, findCourse, findRoutine, ROUTINES, XIAO_ZHOU_TIAN } from './routines'
+import type { Routine } from '../engine/types'
+
+const stepsOf = (r: Routine) => [r.prepare, ...r.cycle, r.close, ...(r.backdrop ?? [])]
+import { SOURCES } from './sources'
+import { findSword, SWORDS, swordRoutineId } from './liumai'
+
+describe('routine data', () => {
+  test('every point referenced by a routine exists', () => {
+    const ids = ROUTINES.flatMap((r) => [r.prepare, ...r.cycle, r.close]).flatMap((s) => s.points)
+    ids.forEach((id) => expect(ACUPOINTS.has(id), id).toBe(true))
+  })
+
+  test('小周天 rises on inhale and descends on exhale, ending where it began', () => {
+    const [rise, , descend] = ROUTINES[0].cycle
+    expect(rise.phase).toBe('inhale')
+    expect(rise.points.at(-1)).toBe('baihui')
+    expect(descend.phase).toBe('exhale')
+    expect(descend.points[0]).toBe('baihui')
+    expect(descend.points.at(-1)).toBe(rise.points[0])
+  })
+
+  test('every point a routine uses is drawn in that routine’s view', () => {
+    ROUTINES.forEach((r) =>
+      stepsOf(r)
+        .flatMap((s) => s.points)
+        .forEach((id) => expect(() => pointIn(id, r.view), `${r.id}: ${id}`).not.toThrow()),
+    )
+  })
+
+  test('step ids are unique within a routine (paths are keyed by them)', () => {
+    ROUTINES.forEach((r) => {
+      const ids = [r.prepare, ...r.cycle, r.close].map((s) => s.id)
+      expect(new Set(ids).size, r.id).toBe(ids.length)
+    })
+  })
+
+  test('mirrored paths only appear on the front figure', () => {
+    ROUTINES.filter((r) => r.view === 'side').forEach((r) =>
+      stepsOf(r).forEach((s) => expect(s.mirror, `${r.id}/${s.id}`).toBeFalsy()),
+    )
+  })
+
+  test.each([BM2_BELT_ARMS, BM3_LEGS])('$id is one continuous loop: each breath starts where the last ended', (r) => {
+    r.cycle.forEach((s, i) => {
+      const next = r.cycle[(i + 1) % r.cycle.length]
+      expect(next.points[0], `${s.id} → ${next.id}`).toBe(s.points.at(-1))
+    })
+  })
+
+  test('八脈 alternates inhale and exhale (no breath hold)', () => {
+    BA_MAI_STAGES.forEach((r) =>
+      r.cycle.forEach((s, i) => expect(s.phase, `${r.id}/${s.id}`).toBe(i % 2 === 0 ? 'inhale' : 'exhale')),
+    )
+  })
+
+  test('stage 2 reaches Laogong on the exhale; stage 3 reaches Yongquan on the exhale', () => {
+    expect(BM2_BELT_ARMS.cycle[1]).toMatchObject({ phase: 'exhale', mirror: true })
+    expect(BM2_BELT_ARMS.cycle[1].points.at(-1)).toBe('laogong')
+    expect(BM3_LEGS.cycle[1].points.at(-1)).toBe('yongquan')
+  })
+
+  test('findRoutine and findCourse fall back to 小周天 for unknown ids', () => {
+    expect(findRoutine('bamai2')).toBe(BM2_BELT_ARMS)
+    expect(findRoutine('nope')).toBe(XIAO_ZHOU_TIAN)
+    expect(findRoutine(undefined)).toBe(XIAO_ZHOU_TIAN)
+    expect(findCourse('bamai')).toBe(COURSES[1])
+    expect(findCourse('nope')).toBe(COURSES[0])
+  })
+
+  test('pointIn throws for a point not drawn in that view; mirrorPoint reflects across the midline', () => {
+    expect(() => pointIn('laogong', 'side')).toThrow(/no side-view/)
+    expect(mirrorPoint({ x: 241, y: 352 })).toEqual({ x: 59, y: 352 })
+  })
+
+  test('getAcupoint throws for unknown ids', () => {
+    expect(() => getAcupoint('nope')).toThrow(/Unknown acupoint/)
+  })
+
+  test('key points have bilingual location and effect', () => {
+    ;[...ACUPOINTS.values()]
+      .filter((p) => p.key)
+      .forEach((p) => {
+        expect(p.effect?.zh, p.id).toBeTruthy()
+        expect(p.effect?.en, p.id).toBeTruthy()
+      })
+  })
+})
+
+describe('sources', () => {
+  test('ten sources, linked ones use https', () => {
+    expect(SOURCES).toHaveLength(10)
+    SOURCES.filter((s) => s.url).forEach((s) => expect(s.url).toMatch(/^https:\/\//))
+  })
+})
+
+describe('六脈神劍', () => {
+  test('six swords, one per fingertip point, each channel ending at its sword’s point', () => {
+    expect(SWORDS).toHaveLength(6)
+    expect(new Set(SWORDS.map((s) => s.pointId)).size).toBe(6)
+    SWORDS.forEach((s) => {
+      expect(s.channel.at(-1), s.id).toBe(s.pointId)
+      expect(getAcupoint(s.pointId).key, s.id).toBe(true)
+    })
+  })
+
+  test('three yin channels on the palm side, three yang on the back', () => {
+    expect(SWORDS.filter((s) => s.isYang).map((s) => s.id)).toEqual(['shangyang', 'guanchong', 'shaoze'])
+  })
+
+  test('fingertip breathing: inhale along the channel into the tip, exhale resting on the tip', () => {
+    SWORDS.forEach((s) => {
+      const r = findRoutine(swordRoutineId(s))
+      expect(r.view).toBe('hand')
+      const [inhale, exhale] = r.cycle
+      expect(inhale).toMatchObject({ phase: 'inhale', points: s.channel })
+      expect(exhale).toMatchObject({ phase: 'exhale', points: [s.pointId] })
+    })
+  })
+
+  test('findSword falls back to 少商', () => {
+    expect(findSword('shaoze').id).toBe('shaoze')
+    expect(findSword('nope').id).toBe('shaoshang')
+    expect(findSword(undefined).id).toBe('shaoshang')
+  })
+})

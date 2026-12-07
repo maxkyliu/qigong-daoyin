@@ -1,0 +1,97 @@
+import type { Phase } from '../engine/types'
+
+/* Phone-practice helpers. Each one degrades silently when the browser lacks the API
+   (iOS Safari has no Vibration API; older browsers lack Wake Lock). */
+
+let audioCtx: AudioContext | null = null
+
+/** Must be called from a user gesture (e.g. the Start button) so iOS allows audio. */
+export function unlockAudio(): void {
+  if (typeof AudioContext === 'undefined') return
+  audioCtx ??= new AudioContext()
+  if (audioCtx.state === 'suspended') void audioCtx.resume()
+}
+
+interface Tone {
+  readonly from: number
+  readonly to: number
+  readonly secs: number
+  readonly gain: number
+}
+
+const TONES: Record<Phase, readonly Tone[]> = {
+  // singing-bowl-like: two soft partials, long decay
+  prepare: [
+    { from: 220, to: 220, secs: 3.5, gain: 0.16 },
+    { from: 660, to: 660, secs: 2.5, gain: 0.05 },
+  ],
+  close: [
+    { from: 196, to: 196, secs: 4, gain: 0.16 },
+    { from: 588, to: 588, secs: 3, gain: 0.05 },
+  ],
+  inhale: [{ from: 330, to: 440, secs: 1.4, gain: 0.12 }], // rising
+  hold: [{ from: 523, to: 523, secs: 0.9, gain: 0.08 }],
+  exhale: [{ from: 392, to: 262, secs: 1.8, gain: 0.12 }], // falling
+}
+
+export function chime(phase: Phase): void {
+  const ctx = audioCtx
+  if (!ctx || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  TONES[phase].forEach((tone) => {
+    const osc = ctx.createOscillator()
+    const amp = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(tone.from, now)
+    osc.frequency.exponentialRampToValueAtTime(tone.to, now + tone.secs * 0.8)
+    amp.gain.setValueAtTime(0.0001, now)
+    amp.gain.exponentialRampToValueAtTime(tone.gain, now + 0.08)
+    amp.gain.exponentialRampToValueAtTime(0.0001, now + tone.secs)
+    osc.connect(amp).connect(ctx.destination)
+    osc.start(now)
+    osc.stop(now + tone.secs + 0.05)
+  })
+}
+
+const VIBRATION: Record<Phase, number[]> = {
+  prepare: [60],
+  inhale: [40],
+  hold: [20, 60, 20],
+  exhale: [80],
+  close: [60, 80, 60],
+}
+
+export function vibrate(phase: Phase): void {
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(VIBRATION[phase])
+}
+
+export function speak(text: string, lang: 'zh-Hant' | 'en'): void {
+  if (typeof speechSynthesis === 'undefined') return
+  speechSynthesis.cancel()
+  const u = new SpeechSynthesisUtterance(text)
+  u.lang = lang === 'en' ? 'en-US' : 'zh-TW'
+  u.rate = 0.85
+  speechSynthesis.speak(u)
+}
+
+let wakeLock: WakeLockSentinel | null = null
+
+export async function keepAwake(on: boolean): Promise<void> {
+  try {
+    if (on && !wakeLock && 'wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen')
+      wakeLock.addEventListener('release', () => {
+        wakeLock = null
+      })
+    } else if (!on && wakeLock) {
+      await wakeLock.release()
+      wakeLock = null
+    }
+  } catch {
+    wakeLock = null // denied (e.g. low battery mode): practice continues, screen may dim
+  }
+}
+
+export function prefersReducedMotion(): boolean {
+  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+}

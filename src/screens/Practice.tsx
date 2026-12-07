@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BodyFigure } from '../components/BodyFigure'
+import { BreathDial } from '../components/BreathDial'
+import { FlowLayer, type FlowHandle } from '../components/FlowLayer'
+import { PointCard } from '../components/PointCard'
+import { ACUPOINTS } from '../data/acupoints'
+import { buildTimeline, sampleTimeline } from '../engine/timeline'
+import type { Phase, Routine } from '../engine/types'
+import { useSessionClock } from '../hooks/useSessionClock'
+import { useI18n } from '../i18n/I18nProvider'
+import type { MessageKey } from '../i18n/translate'
+import { chime, keepAwake, prefersReducedMotion, speak, unlockAudio, vibrate } from '../lib/device'
+import type { Settings } from '../lib/settings'
+
+interface PracticeProps {
+  routine: Routine
+  settings: Settings
+  onFinish: (cyclesDone: number) => void
+  onExit: () => void
+}
+
+interface FigurePoints {
+  readonly labelIds: readonly string[]
+  readonly dotIds: readonly string[]
+  readonly mirrorIds: ReadonlySet<string>
+}
+
+/** Dots for every point the routine touches (backdrop included), labels for the key ones it travels through. */
+function figurePoints(routine: Routine): FigurePoints {
+  const steps = [routine.prepare, ...routine.cycle, routine.close]
+  const all = [...steps, ...(routine.backdrop ?? [])]
+  const unique = (ids: readonly string[]): string[] => [...new Set(ids)]
+  return {
+    labelIds: unique(steps.flatMap((s) => s.points)).filter((id) => ACUPOINTS.get(id)?.key),
+    dotIds: unique(all.flatMap((s) => s.points)),
+    mirrorIds: new Set(all.filter((s) => s.mirror).flatMap((s) => s.points)),
+  }
+}
+
+interface CoarseState {
+  readonly segmentIndex: number
+  readonly secondsLeft: number
+}
+
+export function Practice({ routine, settings, onFinish, onExit }: PracticeProps) {
+  const { t, lang } = useI18n()
+  const timeline = useMemo(() => buildTimeline(routine, settings.ratio, settings.cycles), [routine, settings])
+  const flow = useRef<FlowHandle>(null)
+  const [coarse, setCoarse] = useState<CoarseState>({ segmentIndex: 0, secondsLeft: 0 })
+  const [pointId, setPointId] = useState<string | null>(null)
+  const [isDizzy, setDizzy] = useState(false)
+  const reducedMotion = useMemo(() => prefersReducedMotion(), [])
+
+  const onFrame = useCallback(
+    (time: number) => {
+      const sample = sampleTimeline(timeline, time)
+      flow.current?.render(sample, time)
+      const secondsLeft = Math.ceil(sample.remaining)
+      setCoarse((c) =>
+        c.segmentIndex === sample.segmentIndex && c.secondsLeft === secondsLeft
+          ? c
+          : { segmentIndex: sample.segmentIndex, secondsLeft },
+      )
+    },
+    [timeline],
+  )
+
+  const clock = useSessionClock(timeline.total, onFrame)
+  const { pause } = clock
+  const segment = timeline.segments[coarse.segmentIndex]
+  const phase: Phase = segment.step.phase
+  const isActive = clock.status === 'running' || clock.status === 'paused'
+
+  // cues at each phase change
+  useEffect(() => {
+    if (clock.status !== 'running') return
+    if (settings.sound) chime(phase)
+    if (settings.vibration) vibrate(phase)
+    if (settings.voice) speak(t(`phase.${phase}` as MessageKey), lang)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fire once per segment, not on every setting toggle
+  }, [coarse.segmentIndex, clock.status === 'running'])
+
+  useEffect(() => {
+    void keepAwake(clock.status === 'running')
+    const reacquire = (): void => {
+      // screen locked / app switched: pause so the session never jumps ahead unseen
+      if (document.visibilityState === 'hidden') pause()
+      else if (clock.status === 'running') void keepAwake(true)
+    }
+    document.addEventListener('visibilitychange', reacquire)
+    return () => document.removeEventListener('visibilitychange', reacquire)
+  }, [clock.status, pause])
+
+  useEffect(() => () => void keepAwake(false), [])
+
+  useEffect(() => {
+    if (clock.status === 'done') onFinish(timeline.cycles)
+  }, [clock.status, onFinish, timeline.cycles])
+
+  const handlePoint = useCallback((id: string) => {
+    if (ACUPOINTS.get(id)?.key) setPointId(id)
+  }, [])
+
+  const handleStart = (): void => {
+    unlockAudio()
+    clock.start()
+  }
+
+  const handleDizzy = (): void => {
+    clock.pause()
+    setDizzy(true)
+  }
+
+  const handleStop = (): void => {
+    const done = Math.max(0, Math.min(timeline.cycles, segment.cycle))
+    clock.reset()
+    if (done > 0) onFinish(done)
+    else onExit()
+  }
+
+  const { labelIds, dotIds, mirrorIds } = useMemo(() => figurePoints(routine), [routine])
+  const cycleNo = Math.min(timeline.cycles, Math.max(1, segment.cycle + 1))
+
+  return (
+    <main className="practice">
+      <header className="practice__top">
+        <button type="button" className="link-button" onClick={onExit}>
+          ← {t('nav.back')}
+        </button>
+        <h1 className="practice__title">{t(routine.titleKey as MessageKey)}</h1>
+        <span className="practice__cycle">{isActive ? t('practice.cycle', { n: cycleNo, total: timeline.cycles }) : ''}</span>
+      </header>
+
+      <section className="practice__stage">
+        <BodyFigure
+          view={routine.view}
+          viewBox={routine.viewBox}
+          labelIds={labelIds}
+          dotIds={dotIds}
+          mirrorIds={mirrorIds}
+          isBridgeActive={isActive && segment.step.bridge === true}
+          isGroundingActive={isDizzy}
+        >
+          <FlowLayer ref={flow} routine={routine} reducedMotion={reducedMotion} onPointReached={handlePoint} />
+        </BodyFigure>
+        {isActive && segment.step.bridge && <p className="bridge-badge">{t('practice.bridge')}</p>}
+        <BreathDial phase={phase} secondsLeft={coarse.secondsLeft} isActive={isActive} duration={segment.duration} />
+      </section>
+
+      <section className="practice__caption" aria-live="polite">
+        {isActive ? <p>{t(segment.step.captionKey as MessageKey)}</p> : <p className="muted">{t('practice.ready')}</p>}
+        {isActive && pointId && <PointCard id={pointId} />}
+      </section>
+
+      <nav className="practice__controls" aria-label="controls">
+        {clock.status === 'idle' && (
+          <button type="button" className="btn btn--primary" onClick={handleStart}>
+            {t('practice.start')}
+          </button>
+        )}
+        {clock.status === 'running' && (
+          <button type="button" className="btn" onClick={clock.pause}>
+            {t('practice.pause')}
+          </button>
+        )}
+        {clock.status === 'paused' && !isDizzy && (
+          <button type="button" className="btn btn--primary" onClick={clock.resume}>
+            {t('practice.resume')}
+          </button>
+        )}
+        {isActive && (
+          <>
+            <button type="button" className="btn btn--quiet" onClick={handleStop}>
+              {t('practice.stop')}
+            </button>
+            <button type="button" className="btn btn--warn" onClick={handleDizzy}>
+              {t('practice.dizzy')}
+            </button>
+          </>
+        )}
+      </nav>
+
+      {isDizzy && (
+        <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="dizzy-title">
+          <h2 id="dizzy-title">{t('dizzy.title')}</h2>
+          <p>{t('dizzy.body')}</p>
+          <button type="button" className="btn btn--primary" onClick={() => setDizzy(false)}>
+            {t('dizzy.ok')}
+          </button>
+        </div>
+      )}
+    </main>
+  )
+}
