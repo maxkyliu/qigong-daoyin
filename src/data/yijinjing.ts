@@ -8,9 +8,6 @@ import type { HalfBreath } from '../lib/breathRun'
  * the app's own. Each repetition is one breath into the move and one out of it.
  */
 
-/** Which part of the 24 movable vertebrae a move works hardest. */
-export type SpineRegion = 'cervical' | 'thoracic' | 'lumbar'
-
 /** How the spine moves: lengthen, turn, bend sideways, bow forward, or stay upright. */
 export type SpineAction = 'upright' | 'lengthen' | 'twist' | 'sideBend' | 'bow'
 
@@ -18,8 +15,6 @@ export interface WarmupMove {
   readonly id: 'weituo' | 'tuotian' | 'baDao' | 'tanZhao' | 'dagong' | 'heqi'
   readonly name: Bilingual
   readonly action: SpineAction
-  /** How hard each region works, 0..1: cervical, thoracic, lumbar. */
-  readonly weights: Readonly<Record<SpineRegion, number>>
   /** The breath that carries the body into the move; the other brings it back. */
   readonly into: HalfBreath
   readonly reps: number
@@ -41,7 +36,6 @@ export const WARMUP: readonly WarmupMove[] = [
     id: 'weituo',
     name: b('韋馱獻杵', 'Weituo presents the pestle'),
     action: 'upright',
-    weights: { cervical: 0.8, thoracic: 0.8, lumbar: 0.6 },
     into: 'inhale',
     reps: 3,
     secs: 5,
@@ -54,7 +48,6 @@ export const WARMUP: readonly WarmupMove[] = [
     id: 'tuotian',
     name: b('掌托天門', 'Palms hold up the sky'),
     action: 'lengthen',
-    weights: { cervical: 0.6, thoracic: 1, lumbar: 0.8 },
     into: 'inhale',
     reps: 3,
     secs: 5,
@@ -67,7 +60,6 @@ export const WARMUP: readonly WarmupMove[] = [
     id: 'baDao',
     name: b('九鬼拔馬刀（扭轉脊柱）', 'Nine ghosts draw the sabre (spinal twist)'),
     action: 'twist',
-    weights: { cervical: 0.5, thoracic: 1, lumbar: 0.35 },
     into: 'exhale',
     reps: 4,
     secs: 5,
@@ -81,7 +73,6 @@ export const WARMUP: readonly WarmupMove[] = [
     id: 'tanZhao',
     name: b('青龍探爪', 'Green dragon reaches out its claw'),
     action: 'sideBend',
-    weights: { cervical: 0.3, thoracic: 1, lumbar: 0.7 },
     into: 'exhale',
     reps: 4,
     secs: 5,
@@ -94,7 +85,6 @@ export const WARMUP: readonly WarmupMove[] = [
     id: 'dagong',
     name: b('打躬勢', 'Bowing'),
     action: 'bow',
-    weights: { cervical: 1, thoracic: 1, lumbar: 1 },
     into: 'exhale',
     reps: 3,
     secs: 6,
@@ -108,7 +98,6 @@ export const WARMUP: readonly WarmupMove[] = [
     id: 'heqi',
     name: b('一團和氣（收式）', 'One harmonious qi (closing)'),
     action: 'upright',
-    weights: { cervical: 0.3, thoracic: 0.4, lumbar: 0.9 },
     into: 'inhale',
     reps: 2,
     secs: 5,
@@ -118,15 +107,6 @@ export const WARMUP: readonly WarmupMove[] = [
     backCue: b('呼氣，氣沉丹田，準備坐下練小周天。', 'Breathe out; qi sinks to the dantian; get ready to sit for the Orbit.'),
   },
 ]
-
-/** The 24 movable vertebrae, top to bottom: C1–C7, T1–T12, L1–L5. */
-export const VERTEBRAE = [
-  ...Array.from({ length: 7 }, (_, i) => `C${i + 1}`),
-  ...Array.from({ length: 12 }, (_, i) => `T${i + 1}`),
-  ...Array.from({ length: 5 }, (_, i) => `L${i + 1}`),
-] as const
-
-export const regionOf = (index: number): SpineRegion => (index < 7 ? 'cervical' : index < 19 ? 'thoracic' : 'lumbar')
 
 export const WARMUP_ROUTINE_ID = 'yjj-warmup'
 

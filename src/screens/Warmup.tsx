@@ -1,16 +1,13 @@
-import { ResearchLink } from '../components/ResearchLink'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BreathDial } from '../components/BreathDial'
+import { ResearchLink } from '../components/ResearchLink'
 import { ScreenHeader } from '../components/ScreenHeader'
-import type { SpineHandle } from '../components/Spine3D'
+import { WarmupFigure } from '../components/WarmupFigure'
 import { WARMUP, WARMUP_BEATS, WARMUP_TOTAL, warmupAt, type WarmupMove } from '../data/yijinjing'
 import { useSessionClock } from '../hooks/useSessionClock'
 import { useI18n } from '../i18n/I18nProvider'
-import { chime, keepAwake, prefersReducedMotion, speak, supportsWebGL, unlockAudio, vibrate } from '../lib/device'
+import { chime, keepAwake, prefersReducedMotion, speak, unlockAudio, vibrate } from '../lib/device'
 import type { Settings } from '../lib/settings'
-import { spinePose } from '../lib/spinePose'
-
-const Spine3D = lazy(() => import('../components/Spine3D'))
 
 interface WarmupProps {
   settings: Settings
@@ -21,31 +18,84 @@ interface WarmupProps {
   onBack: () => void
 }
 
-/** Shows a move's full pose on the spine while nothing is playing. */
-const previewPose = (m: WarmupMove) => spinePose(m.action, m.weights, 1)
+/** Seconds for one in-and-out of the looping preview before the session starts. */
+const PREVIEW_CYCLE = 6
 
-/** Spec §6.2: a short 易筋經 warm-up before seated 小周天, with the spine lit as it moves. */
+/** Before starting, the chosen move eases in and out on a loop (held at its full pose for reduced motion). */
+function usePreviewAmount(isOn: boolean, reducedMotion: boolean): number {
+  const [amount, setAmount] = useState(reducedMotion ? 1 : 0)
+  useEffect(() => {
+    if (!isOn || reducedMotion || typeof requestAnimationFrame !== 'function') return
+    let frame = 0
+    const t0 = performance.now()
+    const tick = (now: number): void => {
+      const phase = (((now - t0) / 1000) % PREVIEW_CYCLE) / PREVIEW_CYCLE
+      setAmount(0.5 - 0.5 * Math.cos(phase * 2 * Math.PI))
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [isOn, reducedMotion])
+  return reducedMotion ? 1 : amount
+}
+
+interface MoveListProps {
+  activeIndex: number | null
+  previewId: WarmupMove['id']
+  onPreview: (m: WarmupMove) => void
+}
+
+/** The six moves, each with a still of its full pose; kept apart so the per-frame figure does not redraw it. */
+const MoveList = memo(function MoveList({ activeIndex, previewId, onPreview }: MoveListProps) {
+  const { t, pick } = useI18n()
+  const isActive = activeIndex !== null
+  return (
+    <ol className="warmup-moves" aria-label={t('warmup.moves')}>
+      {WARMUP.map((m, i) => {
+        const isNow = activeIndex === i
+        const isPreview = !isActive && previewId === m.id
+        return (
+          <li key={m.id} className={isNow || isPreview ? 'is-on' : undefined} aria-current={isNow ? 'step' : undefined}>
+            <button type="button" className="warmup-moves__head" disabled={isActive} aria-pressed={isPreview} onClick={() => onPreview(m)}>
+              <WarmupFigure move={m.id} amount={1} className="wu-fig--thumb" />
+              <span className="warmup-moves__title">
+                <strong>{pick(m.name)}</strong>
+                <span className="muted small">
+                  {t('warmup.reps', { n: m.reps })} · {t(`phase.${m.into}`)}
+                  {t('warmup.intoMove')}
+                </span>
+              </span>
+            </button>
+            <p>{pick(m.how)}</p>
+            {m.caution && <p className="warmup-moves__caution">{pick(m.caution)}</p>}
+          </li>
+        )
+      })}
+    </ol>
+  )
+})
+
+/** Spec §6.2: a short 易筋經 warm-up before seated 小周天, with a figure doing each move. */
 export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
   const { t, pick, lang } = useI18n()
-  const spine = useRef<SpineHandle>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const hasWebGL = useMemo(() => supportsWebGL(), [])
   const reducedMotion = useMemo(() => prefersReducedMotion(), [])
-  const [has3DFailed, set3DFailed] = useState(false)
   const [beatIndex, setBeatIndex] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(WARMUP_BEATS[0].secs)
-  const [previewId, setPreviewId] = useState<WarmupMove['id'] | null>(null)
+  const [live, setLive] = useState({ amount: 0, progress: 0 })
+  const [previewId, setPreviewId] = useState<WarmupMove['id']>(WARMUP[0].id)
 
   const onFrame = useCallback((time: number) => {
     const m = warmupAt(time)
-    spine.current?.pose(spinePose(m.beat.move.action, m.beat.move.weights, m.amount, m.beat.side))
     setBeatIndex(m.beatIndex)
     setSecondsLeft(m.secondsLeft)
+    setLive({ amount: m.amount, progress: m.progress })
   }, [])
   const clock = useSessionClock(WARMUP_TOTAL, onFrame)
   const { status, reset } = clock
   const isActive = status === 'running' || status === 'paused'
   const beat = WARMUP_BEATS[beatIndex]
+  const previewAmount = usePreviewAmount(!isActive && status !== 'done', reducedMotion)
 
   // cues at each half of a repetition; the voice names each move as it starts
   useEffect(() => {
@@ -75,7 +125,6 @@ export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
 
   const start = (): void => {
     unlockAudio()
-    setPreviewId(null)
     clock.start()
     stageRef.current?.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
   }
@@ -87,11 +136,8 @@ export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
     if (done > 0) finish.current(done)
   }
 
-  const preview = (m: WarmupMove): void => {
-    if (isActive) return
-    setPreviewId(m.id)
-    spine.current?.pose(previewPose(m))
-  }
+  const preview = useCallback((m: WarmupMove): void => setPreviewId(m.id), [])
+  const previewMove = WARMUP.find((m) => m.id === previewId) ?? WARMUP[0]
 
   const sideLabel = beat.move.alternates ? ` · ${t(beat.side === 1 ? 'warmup.left' : 'warmup.right')}` : ''
 
@@ -101,15 +147,18 @@ export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
       <p className="learn__intro">{t('warmup.intro')}</p>
 
       <div className="liumai__stage meridians__stage" ref={stageRef}>
-        {hasWebGL && !has3DFailed ? (
-          <Suspense fallback={<div className="spine-3d-wrap" />}>
-            <div className="spine-3d-wrap">
-              <Spine3D ref={spine} reducedMotion={reducedMotion} onUnsupported={() => set3DFailed(true)} />
-              <p className="view3d-hint">{t('practice.view3d.hint')}</p>
-            </div>
-          </Suspense>
+        {isActive ? (
+          <WarmupFigure
+            move={beat.move.id}
+            amount={live.amount}
+            side={beat.side}
+            breath={beat.breath}
+            progress={live.progress}
+            label={`${pick(beat.move.name)}${sideLabel}`}
+            className="wu-fig--stage"
+          />
         ) : (
-          !isActive && <p className="muted small meridians__no3d">{t('warmup.no3d')}</p>
+          <WarmupFigure move={previewMove.id} amount={previewAmount} label={pick(previewMove.name)} className="wu-fig--stage" />
         )}
         {isActive && (
           <div className="breath-live warmup-live">
@@ -155,25 +204,7 @@ export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
         </div>
       )}
 
-      <ol className="warmup-moves" aria-label={t('warmup.moves')}>
-        {WARMUP.map((m, i) => {
-          const isNow = isActive && i === beat.moveIndex
-          const isPreview = !isActive && previewId === m.id
-          return (
-            <li key={m.id} className={isNow || isPreview ? 'is-on' : undefined} aria-current={isNow ? 'step' : undefined}>
-              <button type="button" className="warmup-moves__head" disabled={isActive} onClick={() => preview(m)}>
-                <strong>{pick(m.name)}</strong>
-                <span className="muted small">
-                  {t('warmup.reps', { n: m.reps })} · {t(`phase.${m.into}`)}
-                  {t('warmup.intoMove')}
-                </span>
-              </button>
-              <p>{pick(m.how)}</p>
-              {m.caution && <p className="warmup-moves__caution">{pick(m.caution)}</p>}
-            </li>
-          )
-        })}
-      </ol>
+      <MoveList activeIndex={isActive ? beat.moveIndex : null} previewId={previewId} onPreview={preview} />
       <p className="muted small liumai__note">{t('warmup.note')}</p>
       <ResearchLink claimId="yijinjing" />
     </main>

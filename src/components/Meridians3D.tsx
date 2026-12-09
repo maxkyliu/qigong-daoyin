@@ -16,7 +16,7 @@ import {
   Vector3,
 } from 'three'
 import { mirror3D } from '../data/body3d'
-import { RIPPLE_SHELLS, rippleSpread, trailPosition, type GuidedBreath } from '../data/meridianBreath'
+import { PARTNER, POINT_ALONG, pointReached, RIPPLE_SHELLS, rippleSpread, trailHead, trailPosition, type GuidedBreath } from '../data/meridianBreath'
 import { MERIDIANS, type Meridian } from '../data/meridians'
 import { MERIDIAN_PATHS, ORGAN_SHAPES } from '../data/meridians3d'
 import { buildBody, createStage, dotTexture, ellipsoid, glassMaterial, v3 } from './three3d'
@@ -46,7 +46,20 @@ interface ChannelMeshes {
   readonly core: MeshBasicMaterial
   readonly halo: MeshBasicMaterial
   readonly group: Group
+  /** One marker per key point, both sides sharing a material so they light together. */
+  readonly points: readonly PointMarker[]
 }
+
+interface PointMarker {
+  readonly meshes: readonly Mesh[]
+  readonly mat: MeshBasicMaterial
+}
+
+/** Key-point markers: radius in figure units, and how bright when resting, passed and just reached. */
+const POINT_RADIUS = 3.2
+const POINT_REST = 0.45
+const POINT_PASSED = 0.85
+const POINT_NOW_SCALE = 2
 
 interface MeridianScene {
   readonly show: (visibleIds: readonly string[], selectedId: string) => void
@@ -89,7 +102,21 @@ function buildRipples(root: Group, ball: SphereGeometry): Map<string, Ripple[][]
   )
 }
 
-function buildChannel(m: Meridian): ChannelMeshes {
+function buildPoints(m: Meridian, curves: readonly CatmullRomCurve3[], ball: SphereGeometry, group: Group): PointMarker[] {
+  return POINT_ALONG[m.id].map((u) => {
+    const mat = new MeshBasicMaterial({ color: '#ffffff', opacity: POINT_REST, ...blend })
+    const meshes = curves.map((c) => {
+      const mesh = new Mesh(ball, mat)
+      c.getPointAt(u, mesh.position)
+      mesh.scale.setScalar(POINT_RADIUS)
+      group.add(mesh)
+      return mesh
+    })
+    return { meshes, mat }
+  })
+}
+
+function buildChannel(m: Meridian, ball: SphereGeometry): ChannelMeshes {
   const left = MERIDIAN_PATHS[m.id].map(v3)
   const curves = [left, MERIDIAN_PATHS[m.id].map(mirror3D).map(v3)].map(
     (pts) => new CatmullRomCurve3(pts, false, 'centripetal'),
@@ -101,7 +128,8 @@ function buildChannel(m: Meridian): ChannelMeshes {
     group.add(new Mesh(new TubeGeometry(c, 140, 1.3, 6, false), core))
     group.add(new Mesh(new TubeGeometry(c, 140, 4, 6, false), halo))
   })
-  return { curves, core, halo, group }
+  const points = buildPoints(m, curves, ball, group)
+  return { curves, core, halo, group, points }
 }
 
 function buildOrgans(root: Group): Map<string, ShaderMaterial> {
@@ -137,7 +165,8 @@ function buildScene(canvas: HTMLCanvasElement, reducedMotion: boolean): Meridian
   const organs = buildOrgans(root)
   const ripples = buildRipples(root, new SphereGeometry(1, 18, 12))
   let shownRipples: Ripple[][] = []
-  const channels = new Map<string, ChannelMeshes>(MERIDIANS.map((m) => [m.id, buildChannel(m)]))
+  const pointBall = new SphereGeometry(1, 12, 8)
+  const channels = new Map<string, ChannelMeshes>(MERIDIANS.map((m) => [m.id, buildChannel(m, pointBall)]))
   channels.forEach((c) => root.add(c.group))
 
   // particles flowing along the selected channel, both sides
@@ -156,6 +185,46 @@ function buildScene(canvas: HTMLCanvasElement, reducedMotion: boolean): Meridian
   const point = new Vector3()
   let guided: GuidedBreath | null = null
   let selectedOrgan: ShaderMaterial | undefined
+  let shown = { visibleIds: [] as readonly string[], selectedId: '' }
+  let ridden = ''
+
+  /** Light the key points the trail has reached on `id`; the newest one glows larger. */
+  const lightPoints = (id: string, head: number): void => {
+    const reached = pointReached(id as Meridian['id'], head)
+    channels.get(id)?.points.forEach((p, i) => {
+      p.mat.opacity = i <= reached ? POINT_PASSED + (i === reached ? 0.15 : 0) : POINT_REST * 0.6
+      p.meshes.forEach((mesh) => mesh.scale.setScalar(POINT_RADIUS * (i === reached ? POINT_NOW_SCALE : 1)))
+    })
+  }
+  const restPoints = (id: string): void =>
+    channels.get(id)?.points.forEach((p) => {
+      p.mat.opacity = POINT_REST
+      p.meshes.forEach((mesh) => mesh.scale.setScalar(POINT_RADIUS))
+    })
+
+  /** Switch the trail onto the channel this breath rides (表裡 loop), keeping both channels bright. */
+  const ride = (id: string): void => {
+    if (id === ridden) return
+    ridden = id
+    const c = channels.get(id)
+    if (!c) return
+    flow.curves = c.curves
+    particleMat.color = new Color(MERIDIANS.find((m) => m.id === id)?.color ?? '#ffffff')
+    const pair = [shown.selectedId, PARTNER[shown.selectedId as Meridian['id']]]
+    channels.forEach((ch, chId) => {
+      const isPair = pair.includes(chId)
+      ch.group.visible = isPair || shown.visibleIds.includes(chId)
+      ch.core.opacity = chId === id ? 0.95 : isPair ? 0.55 : 0.08
+      ch.halo.opacity = chId === id ? 0.22 : isPair ? 0.08 : 0.01
+      ch.points.forEach((p) => p.meshes.forEach((mesh) => (mesh.visible = isPair)))
+    })
+    organs.forEach((mat, organId) => {
+      mat.uniforms.strength.value = organId === id ? ORGAN_LIT : pair.includes(organId) ? ORGAN_LIT * 0.5 : ORGAN_DIM
+    })
+    selectedOrgan = organs.get(id)
+    restPoints(pair[0])
+    restPoints(pair[1])
+  }
   flow.update = (t) => {
     flow.curves.forEach((curve, side) => {
       for (let k = 0; k < PARTICLES_PER_SIDE; k++) {
@@ -169,12 +238,16 @@ function buildScene(canvas: HTMLCanvasElement, reducedMotion: boolean): Meridian
 
   return {
     show(visibleIds, selectedId) {
+      shown = { visibleIds, selectedId }
+      ridden = ''
       channels.forEach((c, id) => {
         const isOn = id === selectedId
         c.group.visible = isOn || visibleIds.includes(id)
         c.core.opacity = isOn ? 0.95 : 0.16
         c.halo.opacity = isOn ? 0.22 : 0.02
+        c.points.forEach((p) => p.meshes.forEach((mesh) => (mesh.visible = isOn)))
       })
+      restPoints(selectedId)
       organs.forEach((mat, id) => {
         mat.uniforms.strength.value = id === selectedId ? ORGAN_LIT : ORGAN_DIM
       })
@@ -186,11 +259,17 @@ function buildScene(canvas: HTMLCanvasElement, reducedMotion: boolean): Meridian
       particleMat.color = new Color(MERIDIANS.find((m) => m.id === selectedId)?.color ?? '#ffffff')
     },
     breathe(b) {
+      if (!b && guided?.channelId) this.show(shown.visibleIds, shown.selectedId) // back to the steady flow
       guided = b
+      if (b?.channelId) {
+        ride(b.channelId)
+        lightPoints(b.channelId, trailHead(b.progress))
+      }
       // the organ swells a little with each inhale and settles on the exhale
       const swell = b ? (b.phase === 'inhale' ? b.progress : 1 - b.progress) : 0
       if (selectedOrgan) selectedOrgan.uniforms.strength.value = ORGAN_LIT * (1 + 0.5 * swell)
-      particleMat.opacity = b && b.phase !== b.travel ? 1 - 0.7 * b.progress : 1
+      // on a one-way card the light fades as it gathers; in the 表裡 loop it travels on every breath
+      particleMat.opacity = b && !b.channelId && b.phase !== b.travel ? 1 - 0.7 * b.progress : 1
       const sounding = b?.ripple !== undefined && b.phase === 'exhale'
       shownRipples.forEach((shell, i) => {
         const spread = sounding ? rippleSpread(b.progress, i) : 0

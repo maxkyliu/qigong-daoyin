@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import type { GuidedBreath } from '../data/meridianBreath'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { supportsWebGL } from '../lib/device'
 import { DEFAULT_SETTINGS } from '../lib/settings'
@@ -10,11 +11,15 @@ vi.mock('../lib/device', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/device')>()),
   supportsWebGL: vi.fn(() => true),
 }))
-vi.mock('../components/Meridians3D', () => ({
-  default: ({ visibleIds, selectedId }: { visibleIds: readonly string[]; selectedId: string }) => (
-    <div data-testid="meridians3d" data-visible={visibleIds.join(',')} data-selected={selectedId} />
-  ),
-}))
+const breathe = vi.fn<(b: GuidedBreath | null) => void>()
+vi.mock('../components/Meridians3D', async () => {
+  const { useImperativeHandle } = await import('react')
+  function FakeMeridians3D({ visibleIds, selectedId, ref }: { visibleIds: readonly string[]; selectedId: string; ref?: React.Ref<unknown> }) {
+    useImperativeHandle(ref, () => ({ breathe }))
+    return <div data-testid="meridians3d" data-visible={visibleIds.join(',')} data-selected={selectedId} />
+  }
+  return { default: FakeMeridians3D }
+})
 
 const renderMap = (props: Partial<Parameters<typeof Meridians>[0]> = {}) => {
   const onSword = vi.fn()
@@ -88,22 +93,36 @@ describe('十二正經與臟腑 map', () => {
     beforeEach(() => vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] }))
     afterEach(() => vi.useRealTimers())
 
-    test('each channel has a card; the downward lung channel travels on the exhale', () => {
+    test('each card is a 表裡 loop: one breath travels the channel, the other its partner', () => {
       renderMap({ initialId: 'lu' })
-      expect(within(breathCard()).getByText(/中府 → 少商 · 呼氣時沿經而行/)).toBeInTheDocument()
+      const steps = within(breathCard()).getAllByRole('listitem')
+      expect(steps[0]).toHaveTextContent(/吸氣 4s · 手陽明大腸經 商陽 → 迎香/)
+      expect(steps[1]).toHaveTextContent(/呼氣 6s · 手太陰肺經 中府 → 少商/)
       fireEvent.click(chip('腎'))
-      expect(within(breathCard()).getByText(/湧泉 → 陰谷 · 吸氣時沿經而行/)).toBeInTheDocument()
+      const kidney = within(breathCard()).getAllByRole('listitem')
+      expect(kidney[0]).toHaveTextContent(/足少陰腎經 湧泉 → 陰谷/)
+      expect(kidney[1]).toHaveTextContent(/足太陽膀胱經 睛明 → 至陰/)
     })
 
-    test('six breaths run with the instruction shown over the figure, then the session is handed on', () => {
+    test('the light rides the channel on the inhale and its partner on the exhale, lighting each point', async () => {
       const { onCardFinish } = renderMap({ initialId: 'ki' })
+      await screen.findByTestId('meridians3d')
+      breathe.mockClear()
       fireEvent.click(within(breathCard()).getByRole('button', { name: /跟著呼吸/ }))
       expect(screen.getByText('第 1 / 6 次')).toBeInTheDocument()
-      expect(screen.getAllByText(/意念從腳心湧泉出發/).length).toBeGreaterThan(1) // card line and live caption
-      act(() => vi.advanceTimersByTime(4_100))
-      expect(screen.getAllByText(/意念沉回腳心/).length).toBeGreaterThan(1)
+      const live = () => document.querySelector('.breath-live') as HTMLElement
+      expect(live()).toHaveTextContent('意念從腳心湧泉出發')
+      act(() => vi.advanceTimersByTime(100))
+      expect(breathe.mock.lastCall?.[0]).toMatchObject({ phase: 'inhale', channelId: 'KI' })
+      act(() => vi.advanceTimersByTime(3_800))
+      expect(live()).toHaveTextContent(/足少陰腎經 · 陰谷 KI10/) // the last point, reached at the end of the in-breath
+      act(() => vi.advanceTimersByTime(400))
+      expect(breathe.mock.lastCall?.[0]).toMatchObject({ phase: 'exhale', channelId: 'BL' })
+      expect(live()).toHaveTextContent(/足太陽膀胱經 · 睛明/)
+      expect(live()).toHaveTextContent('越過頭頂')
       act(() => vi.advanceTimersByTime(60_000))
       expect(onCardFinish).toHaveBeenCalledWith('KI', 6)
+      expect(breathe.mock.lastCall?.[0]).toBeNull()
     })
 
     test('stopping after two breaths saves two; picking another channel cancels without saving', () => {

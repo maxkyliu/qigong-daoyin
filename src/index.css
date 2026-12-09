@@ -2841,20 +2841,6 @@ a {
 
 /* ---------- 易筋經暖身 (Yijinjing warm-up) ---------- */
 
-.spine-3d-wrap {
-  position: relative;
-  width: min(92vw, 360px);
-  height: min(48vh, 420px);
-}
-
-.spine-3d {
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: pan-y;
-  cursor: grab;
-}
-
 .warmup-live__move {
   display: grid;
   justify-items: center;
@@ -3163,4 +3149,109 @@ a {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
   scroll-margin-top: 1rem;
+}
+
+/* ---------- 易筋經 figure ---------- */
+
+.wu-fig {
+  display: block;
+  overflow: visible;
+}
+
+.wu-fig--stage {
+  width: min(78vw, 300px);
+  height: auto;
+  margin: 0 auto;
+}
+
+.wu-fig--thumb {
+  width: 52px;
+  height: 56px;
+  flex: none;
+}
+
+.wu-fig__ground {
+  fill: rgba(239, 228, 204, 0.08);
+}
+
+.wu-fig__limb line,
+.wu-fig__torso,
+.wu-fig__shoulders {
+  fill: none;
+  stroke: var(--paper);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wu-fig__limb line {
+  stroke-width: 9;
+}
+
+.wu-fig__limb.is-behind {
+  opacity: 0.35;
+}
+
+.wu-fig__torso {
+  stroke-width: 22;
+}
+
+.wu-fig__shoulders {
+  stroke-width: 10;
+}
+
+/* the spine drawn inside the torso, where the breath's light runs */
+.wu-fig__spine {
+  fill: none;
+  stroke: rgba(95, 111, 214, 0.75);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 3 4;
+}
+
+.wu-fig__hand,
+.wu-fig__head {
+  fill: var(--paper);
+}
+
+.wu-fig__face {
+  fill: #1a1d36;
+}
+
+.wu-fig__qi {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+.wu-fig__qi--inhale {
+  color: var(--gold);
+  fill: var(--gold);
+}
+
+.wu-fig__qi--exhale {
+  color: var(--jade);
+  fill: var(--jade);
+}
+
+.warmup .wu-fig--thumb .wu-fig__torso {
+  stroke-width: 20;
+}
+
+.warmup-moves__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.warmup-moves__title {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.warmup-moves li.is-on .wu-fig--thumb .wu-fig__limb line,
+.warmup-moves li.is-on .wu-fig--thumb .wu-fig__torso {
+  stroke: var(--gold);
+}
+
+.warmup-moves li.is-on .wu-fig--thumb .wu-fig__hand,
+.warmup-moves li.is-on .wu-fig--thumb .wu-fig__head {
+  fill: var(--gold);
 }

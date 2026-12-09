@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { ACUPOINTS } from './acupoints'
-import { BREATH_CARDS, CARD_TOTAL, cardMoment, cardRoutineId, isCardRoutineId, RIPPLE_SHELLS, rippleSpread, TRAIL_GAP, trailPosition } from './meridianBreath'
+import { BREATH_CARDS, CARD_TOTAL, cardMoment, cardRoutineId, isCardRoutineId, loopChannel, PARTNER, POINT_ALONG, pointReached, RIPPLE_SHELLS, rippleSpread, TRAIL_GAP, trailHead, trailPosition } from './meridianBreath'
 import { MERIDIANS } from './meridians'
 import { routineTitleKey } from './routines'
 
@@ -55,5 +55,44 @@ describe('臟腑導引 breathing cards', () => {
     expect(rippleSpread(0.25, 0)).toBeCloseTo(0.5)
     expect(rippleSpread(0, 1)).toBeCloseTo(0.5)
     expect(rippleSpread(0.5, 0)).toBeCloseTo(0) // the second wave starts
+  })
+})
+
+describe('表裡 loop', () => {
+  test('partners are mutual and travel on opposite breaths, so every breath carries the light', () => {
+    MERIDIANS.forEach((m) => {
+      const p = PARTNER[m.id]
+      expect(PARTNER[p], m.id).toBe(m.id)
+      expect(BREATH_CARDS[p].travel, m.id).not.toBe(BREATH_CARDS[m.id].travel)
+      expect(loopChannel(m.id, BREATH_CARDS[m.id].travel)).toBe(m.id)
+      expect(loopChannel(m.id, BREATH_CARDS[p].travel)).toBe(p)
+    })
+  })
+
+  test('every key point has a place along its channel, in order from start to end', () => {
+    MERIDIANS.forEach((m) => {
+      const along = POINT_ALONG[m.id]
+      expect(along, m.id).toHaveLength(m.pointIds.length)
+      along.forEach((u, i) => {
+        expect(u, m.id).toBeGreaterThanOrEqual(0)
+        expect(u, m.id).toBeLessThanOrEqual(1)
+        if (i > 0) expect(u, m.id).toBeGreaterThan(along[i - 1])
+      })
+    })
+  })
+
+  test('the point reached follows the light: none before the first, the last at the end', () => {
+    expect(pointReached('ST', 0.1)).toBe(-1) // 乳中 sits partway down the channel
+    expect(pointReached('ST', 0.21)).toBe(0)
+    expect(pointReached('LU', 0.7)).toBe(1) // past 尺澤 at the elbow
+    expect(pointReached('LU', 1)).toBe(5)
+    expect(trailHead(0)).toBe(0)
+    expect(trailHead(1)).toBeCloseTo(1)
+  })
+
+  test('in the loop the trail travels on both breaths instead of waiting at the end', () => {
+    const oneWay = { travel: 'inhale', phase: 'exhale', progress: 0.5 } as const
+    expect(trailPosition(oneWay, 0)).toBe(1)
+    expect(trailPosition({ ...oneWay, channelId: 'BL' }, 0)).toBeCloseTo(0.5)
   })
 })

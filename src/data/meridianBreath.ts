@@ -135,6 +135,11 @@ export const TRAIL_GAP = 0.018
 export interface GuidedBreath {
   readonly travel: TravelBreath
   readonly phase: TravelBreath
+  /**
+   * 表裡 loop: the channel the light rides on this breath. When set, the light travels on
+   * every breath (the card's channel on one, its partner on the other), like 小周天.
+   */
+  readonly channelId?: Meridian['id']
   /** 0..1 through the current half-breath. */
   readonly progress: number
   /** Sound waves from the organ on the out-breath (峨眉六字訣), 0..1 strength. */
@@ -148,10 +153,62 @@ export const RIPPLE_SHELLS = 2
 export const rippleSpread = (progress: number, i: number): number => (progress * 2 + i / RIPPLE_SHELLS) % 1
 
 
-const easeInOutSine = (x: number): number => -(Math.cos(Math.PI * x) - 1) / 2
+const easeInOutSine = (x: number): number => 0.5 - Math.cos(Math.PI * x) / 2
+
+/** How far along its channel the light's head is, 0..1, `progress` through a travelling breath. */
+export const trailHead = (progress: number): number => easeInOutSine(progress)
 
 /** Where trail particle k sits: travelling with the breath, or gathered at the far end on the other breath. */
 export function trailPosition(b: GuidedBreath, k: number): number {
-  const head = b.phase === b.travel ? easeInOutSine(b.progress) : 1
+  const isTravelling = b.channelId !== undefined || b.phase === b.travel
+  const head = isTravelling ? trailHead(b.progress) : 1
   return Math.max(0, head - k * TRAIL_GAP)
+}
+
+/**
+ * 表裡 partners. Each pair has one channel that runs up and one that runs down, so one
+ * breath carries the light along each: the twelve-channel version of 小周天's 督 up, 任 down.
+ */
+export const PARTNER: Readonly<Record<Meridian['id'], Meridian['id']>> = {
+  LU: 'LI',
+  LI: 'LU',
+  ST: 'SP',
+  SP: 'ST',
+  HT: 'SI',
+  SI: 'HT',
+  BL: 'KI',
+  KI: 'BL',
+  PC: 'TE',
+  TE: 'PC',
+  GB: 'LR',
+  LR: 'GB',
+}
+
+/** The channel the light rides on `phase` in the card for `id`: the card's own, or its partner. */
+export const loopChannel = (id: Meridian['id'], phase: TravelBreath): Meridian['id'] =>
+  BREATH_CARDS[id].travel === phase ? id : PARTNER[id]
+
+/**
+ * Where each key point sits along its channel's 3D path (0 start … 1 end), in the order of
+ * the channel's `pointIds`. Placed by the path's landmarks (shoulder, elbow, wrist, knee,
+ * ankle); close enough to light each point as the trail passes, not an anatomical atlas.
+ */
+export const POINT_ALONG: Readonly<Record<Meridian['id'], readonly number[]>> = {
+  LU: [0, 0.64, 0.82, 0.87, 0.93, 1],
+  LI: [0, 0.09, 0.34, 0.4, 0.65, 1],
+  ST: [0.21, 0.42, 0.76, 1],
+  SP: [0, 0.14, 0.32, 0.75],
+  HT: [0, 0.52, 0.76, 0.8, 0.9, 1],
+  SI: [0, 0.07, 0.12, 0.15, 0.65, 1],
+  BL: [0, 0.38, 0.5, 0.72, 1],
+  KI: [0, 0.08, 0.4],
+  PC: [0, 0.47, 0.7, 0.77, 0.89, 1],
+  TE: [0, 0.08, 0.22, 0.41, 1],
+  GB: [0.14, 0.26, 0.49, 0.6, 0.73, 1],
+  LR: [0, 0.07, 0.6, 1],
+}
+
+/** The last key point the light has reached on channel `id` with its head at `head`, or −1 before the first. */
+export function pointReached(id: Meridian['id'], head: number): number {
+  return POINT_ALONG[id].reduce((last, u, i) => (u <= head + 1e-9 ? i : last), -1)
 }
