@@ -1,3 +1,4 @@
+import { ResearchLink } from '../components/ResearchLink'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { shortName } from '../components/figureLabels'
 import { ScreenHeader } from '../components/ScreenHeader'
@@ -83,6 +84,7 @@ export function ZiwuClock({ initialId, onMap, onBack, nowHour }: ZiwuClockProps)
 
       <AdviceCard m={selected} isNow={selected.id === now.id} onMap={onMap} />
       <p className="muted small liumai__note">{t('clock.note')}</p>
+      <ResearchLink claimId="ziwu" />
     </main>
   )
 }

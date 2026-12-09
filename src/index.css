@@ -3142,3 +3142,25 @@ a {
   line-height: 1.65;
   font-size: 0.92rem;
 }
+
+/* ---------- links into the research notes ---------- */
+
+.research-link {
+  display: inline-block;
+  justify-self: start;
+  padding: 0.5rem 0;
+  color: var(--jade);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.research-link:hover,
+.research-link:focus-visible {
+  text-decoration: underline;
+}
+
+.claim.is-focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  scroll-margin-top: 1rem;
+}

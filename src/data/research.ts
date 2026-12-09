@@ -126,6 +126,90 @@ export const RESEARCH: readonly ResearchClaim[] = [
     },
     sources: [{ label: '規範指南 §1.3（未附原始出處）' }],
   },
+  {
+    id: 'breath-hold-strain',
+    level: 'strong',
+    claim: { zh: '閉氣用力會使血壓急升', en: 'Straining with the breath held makes blood pressure spike' },
+    finding: {
+      zh: '一項以導管直接量測動脈壓的研究中，五位健美選手做單臂彎舉直到力竭時，平均血壓高峰達 255/190 mmHg。作者認為肌肉擠壓血管、升壓反射，加上閉氣（瓦氏動作）三者疊加，造成血壓極度升高。',
+      en: 'A study that measured arterial pressure directly by catheter found that in five bodybuilders doing single-arm curls to failure, blood pressure peaked at a mean of 255/190 mmHg. The authors put it down to muscles squeezing the blood vessels, a strong pressor reflex and the held breath (Valsalva manoeuvre) adding together.',
+    },
+    forYou: {
+      zh: '這就是硬氣功、少林風格的「停」要短、要輕的原因；有高血壓、心臟病、青光眼或懷孕時，用力時不要閉氣。',
+      en: 'This is why hard qigong and the Shaolin style keep the hold short and gentle. With high blood pressure, heart disease, glaucoma or in pregnancy, never hold your breath while straining.',
+    },
+    sources: [{ label: 'MacDougall et al., J Appl Physiol 1985', url: 'https://doi.org/10.1152/jappl.1985.58.3.785' }],
+  },
+  {
+    id: 'soft-landing',
+    level: 'strong',
+    claim: { zh: '輕功落地輕，靠的是屈膝緩衝', en: 'Qinggong’s light landings come from cushioning with the legs' },
+    finding: {
+      zh: '這首先是基本力學：停下來的距離越長，地面衝擊力越小。實驗也一致：八位女性運動員從 59 公分高落下，「軟著地」時髖、膝吸收較多能量，肌肉吸收的動能比「硬著地」多，衝擊主要由大關節化開。',
+      en: 'This is basic mechanics first: the longer the stopping distance, the smaller the force from the ground. Experiments agree: when eight female athletes dropped from 59 cm, soft landings had the hips and knees absorb more energy, and the muscles soaked up more of the body’s kinetic energy than in stiff landings.',
+    },
+    forYou: {
+      zh: '「硬氣功與輕功」頁面的落地計算就是用這個原理。',
+      en: 'The landing calculator on the hard qigong and qinggong page uses exactly this.',
+    },
+    sources: [{ label: 'Devita & Skelly, Med Sci Sports Exerc 1992', url: 'https://doi.org/10.1249/00005768-199201000-00018' }],
+  },
+  {
+    id: 'liuzijue',
+    level: 'promising',
+    claim: { zh: '六字訣能改善呼吸功能', en: 'The six healing sounds (Liuzijue) improve breathing' },
+    finding: {
+      zh: '一篇統合分析納入 14 個隨機對照試驗、920 名穩定期慢性阻塞性肺病（COPD）患者，六字訣讓六分鐘步行距離平均多走約 18 公尺，喘的感覺也減輕。作者提醒，試驗方法有偏差、也可能有安慰劑效應，需要更多研究確認。',
+      en: 'A meta-analysis of 14 randomised trials with 920 people with stable COPD found Liuzijue added about 18 m to the six-minute walk on average and eased breathlessness. The authors warn of methodological bias and a possible placebo effect, and call for more research.',
+    },
+    forYou: {
+      zh: '長而穩的吐氣本身就是一種呼吸訓練；有肺病的人可以當作肺復健的輔助，但不能取代治療。這裡的研究對象是肺病患者，對健康的人效果未知。',
+      en: 'A long, steady out-breath is breathing training in itself. With lung disease, use it alongside pulmonary rehab, not instead of treatment. The studies were in people with COPD; the effect in healthy people is unknown.',
+    },
+    sources: [{ label: 'Xiao et al., BMC Complement Med Ther 2020', url: 'https://doi.org/10.1186/s12906-020-03104-1' }],
+  },
+  {
+    id: 'yijinjing',
+    level: 'promising',
+    claim: { zh: '易筋經能強筋壯骨', en: 'Yijinjing strengthens sinew and bone' },
+    finding: {
+      zh: '一篇統合分析納入 10 個隨機對照試驗、590 名 60 歲以上長者：練易筋經後，從椅子起身、從蹲到站的表現進步明顯，握力有小幅進步；但肩關節柔軟度、坐姿體前彎沒有明顯差異。各研究結果並不一致。',
+      en: 'A meta-analysis of 10 randomised trials with 590 people over 60 found clear gains in rising from a chair and from a squat, and a small gain in grip strength, but no clear difference in shoulder flexibility or the sit-and-reach test. Results varied between studies.',
+    },
+    forYou: {
+      zh: '本 App 的易筋經暖身只有幾分鐘，目的是活動脊柱、準備靜坐，不等於這些研究中長期、規律的鍛鍊。',
+      en: 'The app’s Yijinjing warm-up lasts a few minutes, to loosen the spine before sitting; it is not the months of regular training these studies used.',
+    },
+    sources: [{ label: 'Effects of Yi Jin Jing in older individuals, Front Med 2024', url: 'https://doi.org/10.3389/fmed.2024.1441858' }],
+  },
+  {
+    id: 'ziwu',
+    level: 'unproven',
+    claim: { zh: '子午流注：十二經氣血按時辰輪流旺盛', en: 'Ziwu liuzhu: each meridian’s qi peaks in its own two-hour slot' },
+    finding: {
+      zh: '身體確實有「時鐘」：腦部的視交叉上核是主時鐘，肝臟等多數器官也有自己的晝夜節律，代謝隨時間起伏。但「每條經絡各旺兩小時、依序輪替」這個對應，目前沒有對照研究檢驗過。',
+      en: 'The body really does keep time: a master clock in the brain (the suprachiasmatic nucleus) sets the pace, and most organs, such as the liver, have their own daily rhythms that shape metabolism. But the specific idea of each meridian peaking for two hours in turn has not been tested in controlled studies.',
+    },
+    forYou: {
+      zh: '把子午流注圓盤當作傳統文化與學習的地圖；選練習時間，以自己方便、能規律為主。',
+      en: 'Treat the ziwu wheel as a map of tradition and a learning aid; choose your practice time for what suits you and lets you keep it up.',
+    },
+    sources: [{ label: 'Mohawk, Green & Takahashi, Annu Rev Neurosci 2012', url: 'https://doi.org/10.1146/annurev-neuro-060909-153128' }],
+  },
+  {
+    id: 'zangfu',
+    level: 'unproven',
+    claim: { zh: '中醫的「肝、脾、腎」就是解剖學上的器官', en: 'Chinese medicine’s “liver, spleen, kidney” are the anatomical organs' },
+    finding: {
+      zh: '中醫的臟腑是「綜合的功能單位」，超出解剖形態的範圍，主要由生活經驗與臨床實踐歸納而來。例如中醫的「脾」主管消化吸收，而解剖學的脾臟負責過濾血液與免疫，兩者不同。',
+      en: 'In Chinese medicine the zang-fu are “synthetic functional units” that go beyond anatomical form, drawn mainly from experience and clinical practice. For example, the TCM “spleen” governs digestion and absorption, while the anatomical spleen filters blood and supports immunity: they are not the same.',
+    },
+    forYou: {
+      zh: '十二經絡立體圖裡發光的臟腑，是標示傳統說法中的位置與歸屬，不是解剖示意。',
+      en: 'The glowing organs in the 12-meridian 3D view mark where tradition places them, not anatomy.',
+    },
+    sources: [{ label: 'Liao, Dang & Pan, Integr Med Int 2017', url: 'https://doi.org/10.1159/000455853' }],
+  },
 ]
 
 /** Breaths per minute for a rhythm, to one decimal. */

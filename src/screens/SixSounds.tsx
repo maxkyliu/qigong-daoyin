@@ -1,3 +1,4 @@
+import { ResearchLink } from '../components/ResearchLink'
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { BreathDial } from '../components/BreathDial'
 import type { BreathFlowHandle } from '../components/Meridians3D'
@@ -246,6 +247,7 @@ export function SixSounds({ initialId, settings, onFinish, onBack }: SixSoundsPr
 
       <MicToggle status={mic.status} onStart={() => void mic.start()} onStop={mic.stop} />
       <p className="muted small liumai__note">{t('sounds.note')}</p>
+      <ResearchLink claimId="liuzijue" />
     </main>
   )
 }

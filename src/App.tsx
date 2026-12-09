@@ -154,7 +154,7 @@ export default function App() {
       case 'clock':
         return <ZiwuClock initialId={arg} onMap={(id) => go('meridians', false, meridianArg(id))} onBack={home} />
       case 'research':
-        return <Research ratio={settings.ratio} onBack={home} onPulse={() => go('pulse')} />
+        return <Research key={arg ?? 'all'} ratio={settings.ratio} focus={arg} onBack={home} onPulse={() => go('pulse')} />
       case 'pulse':
         return <Pulse key={arg ?? 'auto'} initialMoment={arg === 'after' || arg === 'before' ? arg : undefined} onBack={home} />
       case 'sources':

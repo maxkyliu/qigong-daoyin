@@ -1,3 +1,4 @@
+import { ResearchLink } from '../components/ResearchLink'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BreathDial } from '../components/BreathDial'
 import { ScreenHeader } from '../components/ScreenHeader'
@@ -174,6 +175,7 @@ export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
         })}
       </ol>
       <p className="muted small liumai__note">{t('warmup.note')}</p>
+      <ResearchLink claimId="yijinjing" />
     </main>
   )
 }

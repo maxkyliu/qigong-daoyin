@@ -165,6 +165,17 @@ describe('App', () => {
     expect(window.location.hash).toBe('#/physics')
   })
 
+  test('a feature page links to its research note', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en' }))
+    window.location.hash = '#/physics'
+    render(<App />)
+    const links = screen.getAllByRole('link', { name: 'What the research says ›' })
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#/research/breath-hold-strain', '#/research/soft-landing'])
+    window.location.hash = '#/research/soft-landing'
+    await act(async () => window.dispatchEvent(new HashChangeEvent('hashchange')))
+    expect(await screen.findByRole('article', { current: true })).toHaveTextContent('cushioning with the legs')
+  })
+
   test('sources screen lists all ten references with safe external links', () => {
     localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true }))
     window.location.hash = '#/sources'

@@ -27,6 +27,19 @@ describe('research data', () => {
     expect(new Set(RESEARCH.map((c) => c.id)).size).toBe(RESEARCH.length)
   })
 
+  test('each practice topic in the app has its own sourced note', () => {
+    const byId = new Map(RESEARCH.map((c) => [c.id, c]))
+    ;['ziwu', 'zangfu', 'liuzijue', 'yijinjing', 'breath-hold-strain', 'soft-landing'].forEach((id) => {
+      const c = byId.get(id)
+      expect(c, id).toBeDefined()
+      expect(c!.sources.every((s) => s.url), id).toBe(true)
+      expect(c!.forYou, id).toBeDefined()
+    })
+    // traditional maps are not presented as proven
+    expect(byId.get('ziwu')?.level).toBe('unproven')
+    expect(byId.get('zangfu')?.level).toBe('unproven')
+  })
+
   test('breaths per minute from the rhythm', () => {
     expect(breathsPerMinute({ inhale: 4, hold: 0, exhale: 6 })).toBe(6)
     expect(breathsPerMinute({ inhale: 4, hold: 2, exhale: 6 })).toBe(5)
@@ -45,6 +58,17 @@ describe('Research screen', () => {
     screen.getAllByRole('link').forEach((a) => expect(a).toHaveAttribute('rel', 'noopener noreferrer'))
     fireEvent.click(screen.getByRole('button', { name: '開始量心率' }))
     expect(onPulse).toHaveBeenCalled()
+  })
+
+  test('opened at one note, it highlights that note and moves focus to it', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    renderIn(<Research ratio={{ inhale: 4, hold: 0, exhale: 6 }} focus="liuzijue" onBack={vi.fn()} onPulse={vi.fn()} />)
+    const note = screen.getByRole('article', { current: true })
+    expect(note).toHaveAttribute('id', 'claim-liuzijue')
+    expect(note).toHaveTextContent('六字訣能改善呼吸功能')
+    expect(note).toHaveFocus()
+    expect(scrollIntoView).toHaveBeenCalled()
   })
 
   test('a fast pace suggests slowing to about 6 a minute', () => {

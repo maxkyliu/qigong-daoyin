@@ -1,3 +1,4 @@
+import { ResearchLink } from '../components/ResearchLink'
 import { lazy, Suspense, useCallback, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { BreathCard, BreathCardLive } from '../components/BreathCard'
 import type { BreathFlowHandle } from '../components/Meridians3D'
@@ -182,6 +183,7 @@ export function Meridians({ initialId, onSword, onAtlas, onClock, onBack, settin
         </button>
       </nav>
       <p className="muted small liumai__note">{t('mer.note')}</p>
+      <ResearchLink claimId="zangfu" />
     </main>
   )
 }

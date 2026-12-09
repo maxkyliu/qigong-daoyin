@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { breathsPerMinute, EVIDENCE_LEVELS, RESEARCH, type ResearchClaim } from '../data/research'
 import type { BreathRatio } from '../engine/types'
@@ -11,12 +12,26 @@ interface ResearchProps {
   ratio: BreathRatio
   onBack: () => void
   onPulse: () => void
+  /** A claim to scroll to and highlight, from `#/research/<id>`. */
+  focus?: string
 }
 
-function ClaimCard({ c }: { c: ResearchClaim }) {
+function ClaimCard({ c, isFocus }: { c: ResearchClaim; isFocus: boolean }) {
   const { pick } = useI18n()
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!isFocus) return
+    ref.current?.scrollIntoView?.({ block: 'start' })
+    ref.current?.focus({ preventScroll: true })
+  }, [isFocus])
   return (
-    <article className={`claim claim--${c.level}`}>
+    <article
+      ref={ref}
+      id={`claim-${c.id}`}
+      tabIndex={isFocus ? -1 : undefined}
+      className={`claim claim--${c.level}${isFocus ? ' is-focus' : ''}`}
+      aria-current={isFocus ? 'true' : undefined}
+    >
       <h3>{pick(c.claim)}</h3>
       <p>{pick(c.finding)}</p>
       {c.forYou && <p className="claim__for-you">{pick(c.forYou)}</p>}
@@ -37,7 +52,7 @@ function ClaimCard({ c }: { c: ResearchClaim }) {
   )
 }
 
-export function Research({ ratio, onBack, onPulse }: ResearchProps) {
+export function Research({ ratio, onBack, onPulse, focus }: ResearchProps) {
   const { t } = useI18n()
   const bpm = breathsPerMinute(ratio)
   const isResonant = bpm >= RESONANCE_MIN && bpm <= RESONANCE_MAX
@@ -68,7 +83,7 @@ export function Research({ ratio, onBack, onPulse }: ResearchProps) {
         <section key={l} className="claim-group" aria-labelledby={`level-${l}`}>
           <h2 id={`level-${l}`}>{t(`research.level.${l}`)}</h2>
           {RESEARCH.filter((c) => c.level === l).map((c) => (
-            <ClaimCard key={c.id} c={c} />
+            <ClaimCard key={c.id} c={c} isFocus={c.id === focus} />
           ))}
         </section>
       ))}

@@ -418,6 +418,7 @@ export const en: Record<MessageKey, string> = {
   'qg.land.point.breath': "Breath control: breathe in to rise, out to land, so muscles brace and let go at the right moments.",
   'qg.safety': "This page is for understanding, not a training course. Jumping and landing, taking blows and straining with the breath held can all cause injury: build up step by step with a qualified coach, and with heart disease, high blood pressure or joint problems, ask your doctor first.",
   'home.physics': "Hard qigong & qinggong",
+  'research.link': "What the research says",
   'atlas.title': 'Pathways & acupoints',
   'atlas.intro': 'Every channel the app animates, with its route, key points and functions in one place. Tap a channel to open it, then "Animate" to jump to its practice.',
   'atlas.group.renDu': 'Ren & Du (Microcosmic Orbit)',

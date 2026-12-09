@@ -1,3 +1,4 @@
+import { ResearchLink } from '../components/ResearchLink'
 import { useId, useState } from 'react'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { useI18n } from '../i18n/I18nProvider'
@@ -53,6 +54,7 @@ function HardSoft() {
           ))}
         </tbody>
       </table>
+      <ResearchLink claimId="breath-hold-strain" />
     </section>
   )
 }
@@ -199,6 +201,7 @@ function Landing() {
         </div>
       </dl>
       <p className="muted small">{t('qg.land.formula')}</p>
+      <ResearchLink claimId="soft-landing" />
       <h3>{t('qg.land.parkour')}</h3>
       <p>{t('qg.land.parkour.text')}</p>
       <ul className="physics-list">
