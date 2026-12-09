@@ -17,7 +17,7 @@ interface LoopBarProps {
   ref?: Ref<LoopBarHandle>
 }
 
-/** Spec §5.2 stage 1: the 主軸連通 bar fills up the Du vessel, then down the Ren vessel, each breath. */
+/** Spec §8.2 stage 1: the 主軸連通 bar fills up the Du vessel, then down the Ren vessel, each breath. */
 export function LoopBar({ bar, durations, completed, total, ref }: LoopBarProps) {
   const { t } = useI18n()
   const fills = useRef<(HTMLSpanElement | null)[]>([])

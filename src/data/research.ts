@@ -2,7 +2,7 @@ import type { BreathRatio } from '../engine/types'
 import type { Bilingual } from './acupoints'
 
 /*
- * 研究怎麼說 — what the research says about the claims in the spec (§1.1–1.3, §5.4),
+ * 研究怎麼說 — what the research says about the claims in the spec (§1.1–1.3, §8.5),
  * each graded by how well it is supported. Every citation here was checked
  * against the published paper's abstract.
  */

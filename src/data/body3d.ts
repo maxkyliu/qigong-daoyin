@@ -2,7 +2,7 @@ import type { Routine } from '../engine/types'
 import { FRONT_MIDLINE, getAcupoint } from './acupoints'
 
 /*
- * 3D positions for the 360° view (spec §5.2 stage 4), built from the two flat figures:
+ * 3D positions for the 360° view (spec §8.2 stage 4), built from the two flat figures:
  * the front view gives left–right (x) and height, the side view gives front–back depth.
  * Points drawn only in the front view (limbs, back, waist) get a depth from DEPTH.
  * Units are the figures' own (620 tall); y is up, z towards the viewer at 0°.

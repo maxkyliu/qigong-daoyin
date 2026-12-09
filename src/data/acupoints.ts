@@ -2,6 +2,7 @@ import type { Point } from '../engine/geometry'
 import type { BodyView } from '../engine/types'
 import { EIGHT_MERIDIAN_POINTS } from './acupoints-bamai'
 import { ARM_POINTS } from './acupoints-arm'
+import { ATLAS_ONLY_POINTS } from './acupoints-atlas'
 
 export interface Bilingual {
   readonly zh: string
@@ -23,7 +24,7 @@ export interface Acupoint {
   readonly key?: boolean
   readonly location?: Bilingual
   readonly effect?: Bilingual
-  /** What to notice when the flow arrives (spec §5.2 UI prompts). */
+  /** What to notice when the flow arrives (spec §8.2 UI prompts). */
   readonly cue?: Bilingual
 }
 
@@ -198,6 +199,7 @@ const list: readonly Acupoint[] = [
   },
   ...EIGHT_MERIDIAN_POINTS,
   ...ARM_POINTS,
+  ...ATLAS_ONLY_POINTS,
 ]
 
 export const ACUPOINTS: ReadonlyMap<string, Acupoint> = new Map(list.map((p) => [p.id, p]))

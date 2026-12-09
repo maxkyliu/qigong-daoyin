@@ -3,7 +3,7 @@ import type { BreathRatio, LoopBarSpec, Routine, RoutineStep, Timeline, Timeline
 /** Pace of one 百會 circle, slow enough to follow with the mind. */
 export const SECS_PER_CIRCLE = 1.2
 
-/** Circles each way for the 百會 swirl (spec §2.2: 3 / 6 / 9). */
+/** Circles each way for the 百會 swirl (spec §3.2: 3 / 6 / 9). */
 export const SWIRL_CIRCLE_OPTIONS = [3, 6, 9] as const
 export type SwirlCircles = (typeof SWIRL_CIRCLE_OPTIONS)[number]
 

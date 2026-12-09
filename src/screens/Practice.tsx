@@ -12,6 +12,7 @@ import { useI18n } from '../i18n/I18nProvider'
 import type { MessageKey } from '../i18n/translate'
 import { chime, keepAwake, prefersReducedMotion, speak, supportsWebGL, unlockAudio, vibrate } from '../lib/device'
 import type { Settings } from '../lib/settings'
+import type { PracticeStyle } from '../data/styles'
 
 // three.js is large: load it only when the 360° view opens
 const Body3D = lazy(() => import('../components/Body3D'))
@@ -29,6 +30,20 @@ interface PracticeProps {
   timelineOptions?: TimelineOptions
   /** e.g. "2 / 4" in a continuous run. */
   stageLabel?: string
+  /** Offered before starting: the 易筋經 warm-up (spec §6.2). */
+  onWarmup?: () => void
+}
+
+/** The 門派 style's cue for the breath now (spec §6.1); only the breathing phases have one. */
+function StyleCue({ style, phase }: { style: Exclude<PracticeStyle, 'classic'>; phase: Phase }) {
+  const { t } = useI18n()
+  const cue = phase === 'inhale' || phase === 'hold' || phase === 'exhale' ? t(`style.${style}.cue.${phase}`) : null
+  return (
+    <p className={`style-cue style-cue--${style}`}>
+      <strong>{t(`style.${style}.name`)}</strong>
+      {cue && <span> · {cue}</span>}
+    </p>
+  )
 }
 
 interface FigurePoints {
@@ -65,6 +80,7 @@ export function Practice({
   autoStart = false,
   timelineOptions,
   stageLabel,
+  onWarmup,
 }: PracticeProps) {
   const { t, lang } = useI18n()
   const timeline = useMemo(
@@ -76,7 +92,7 @@ export function Practice({
   const [coarse, setCoarse] = useState<CoarseState>({ segmentIndex: 0, secondsLeft: 0, circle: null })
   const [pointId, setPointId] = useState<string | null>(null)
   const [isDizzy, setDizzy] = useState(false)
-  /** 鵲橋 switch (spec §5.1): on = tongue stays on the palate all session; off = joins on each exhale. */
+  /** 鵲橋 switch (spec §8.1): on = tongue stays on the palate all session; off = joins on each exhale. */
   const [bridgeAlways, setBridgeAlways] = useState(false)
   /** Bumped on each replay so the step's cues sound again. */
   const [replays, setReplays] = useState(0)
@@ -200,6 +216,7 @@ export function Practice({
               routine={routine}
               swirlTurns={settings.swirlCircles}
               reducedMotion={reducedMotion}
+              style={settings.style}
               onPointReached={handlePoint}
             />
           </BodyFigure>
@@ -225,6 +242,7 @@ export function Practice({
               ref={flow}
               routine={routine}
               reducedMotion={reducedMotion}
+              style={settings.style}
               onPointReached={handlePoint}
               onUnsupported={() => {
                 set3DFailed(true)
@@ -284,8 +302,16 @@ export function Practice({
             )}
           </div>
         ) : (
-          <p className="muted">{t('practice.ready')}</p>
+          <>
+            <p className="muted">{t('practice.ready')}</p>
+            {onWarmup && clock.status === 'idle' && (
+              <button type="button" className="link-button practice__warmup" onClick={onWarmup}>
+                {t('practice.warmup')} →
+              </button>
+            )}
+          </>
         )}
+        {isActive && settings.style !== 'classic' && <StyleCue style={settings.style} phase={phase} />}
         {isActive && pointId && <PointCard id={pointId} />}
       </section>
 

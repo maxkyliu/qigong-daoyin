@@ -1675,6 +1675,24 @@ a {
   font-size: 0.82rem;
 }
 
+.atlas-row__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.atlas-row__facts dt {
+  color: var(--paper-dim);
+  font-size: 0.82rem;
+  padding-top: 0.1rem;
+}
+
+.atlas-row__facts dd {
+  margin: 0;
+}
+
 .atlas-row__body .btn {
   justify-self: start;
 }
@@ -2228,4 +2246,899 @@ a {
 
 .arm-3d:active {
   cursor: grabbing;
+}
+
+/* ---------- 十二正經與臟腑 (twelve channels & organs) ---------- */
+
+.routine-card--meridians {
+  border-color: rgba(47, 207, 127, 0.22);
+  background: linear-gradient(160deg, rgba(22, 52, 54, 0.85), rgba(22, 25, 50, 0.92));
+}
+
+.routine-card--meridians::after {
+  border-color: rgba(47, 207, 127, 0.16);
+}
+
+.routine-card__tag--map {
+  border-color: rgba(47, 207, 127, 0.5);
+  color: #8be3a9 !important;
+}
+
+.routine-card__now {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--paper-dim) !important;
+}
+
+/* twelve channel colours in 子午流注 order, the one at its peak now pulsing */
+.meridian-dots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.meridian-dots li {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: var(--sword);
+  opacity: 0.45;
+}
+
+.meridian-dots li.is-now {
+  opacity: 1;
+  box-shadow: 0 0 10px 1px var(--sword);
+  animation: beam 2.4s ease-in-out infinite;
+}
+
+.meridian-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.filter-chip {
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 228, 204, 0.18);
+  background: rgba(28, 32, 64, 0.7);
+  color: var(--paper-dim);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background 200ms, color 200ms, border-color 200ms;
+}
+
+.filter-chip:hover,
+.filter-chip:focus-visible {
+  color: var(--paper);
+  outline: none;
+}
+
+.filter-chip:focus-visible {
+  box-shadow: 0 0 0 2px var(--jade);
+}
+
+.filter-chip[aria-pressed='true'] {
+  border-color: var(--jade);
+  background: rgba(47, 207, 160, 0.16);
+  color: var(--paper);
+}
+
+.meridians__stage {
+  position: relative;
+}
+
+.meridians-3d-wrap {
+  position: relative;
+  width: min(92vw, 360px);
+  height: min(62vh, 540px);
+}
+
+.meridians-3d {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.meridians-3d:active {
+  cursor: grabbing;
+}
+
+.meridians__no3d {
+  padding: 1.2rem 0.5rem;
+  text-align: center;
+}
+
+.sword-chips--twelve {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.meridian-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.meridian-card__now {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--sword);
+  font-family: var(--font-sans, inherit);
+  font-size: 0.72rem;
+  color: var(--sword);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meridian-dots li.is-now {
+    animation: none;
+  }
+}
+
+/* ---------- 子午流注時辰輪盤 (organ clock) ---------- */
+
+.meridians__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0.8rem 0 0.2rem;
+}
+
+.ziwu__dial {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: 0.4rem 0 0.2rem;
+}
+
+.ziwu-wheel {
+  width: min(88vw, 340px);
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 50%;
+}
+
+.ziwu-wheel:active {
+  cursor: grabbing;
+}
+
+.ziwu-wheel:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 4px;
+}
+
+.ziwu-slot path {
+  fill: currentColor;
+  fill-opacity: 0.13;
+  stroke: rgba(239, 228, 204, 0.16);
+  stroke-width: 1;
+  transition: fill-opacity 250ms;
+}
+
+.ziwu-slot--on path {
+  fill-opacity: 0.38;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.ziwu-slot text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.ziwu-slot__branch {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  fill: var(--paper);
+}
+
+.ziwu-slot__branch--hours {
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.ziwu-slot__organ {
+  font-size: 12.5px;
+  fill: var(--paper-dim);
+}
+
+.ziwu-slot--on .ziwu-slot__organ {
+  fill: var(--paper);
+}
+
+.ziwu-wheel__hour {
+  font-size: 9px;
+  fill: var(--paper-dim);
+  opacity: 0.75;
+}
+
+.ziwu-wheel__ring {
+  fill: none;
+  stroke: rgba(239, 228, 204, 0.1);
+}
+
+.ziwu-wheel__hub {
+  fill: rgba(20, 23, 44, 0.92);
+  stroke-width: 2;
+}
+
+.ziwu-wheel__hub-branch,
+.ziwu-wheel__hub-time {
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.ziwu-wheel__hub-branch {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  fill: var(--paper);
+}
+
+.ziwu-wheel__hub-branch--en {
+  font-size: 18px;
+}
+
+.ziwu-wheel__hub-time {
+  font-size: 11px;
+  fill: var(--paper-dim);
+}
+
+.ziwu-wheel__now {
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.ziwu-wheel__now-dot {
+  fill: var(--gold);
+  filter: drop-shadow(0 0 4px var(--gold));
+  pointer-events: none;
+}
+
+.ziwu-wheel__pointer {
+  fill: var(--paper);
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+
+.ziwu__hint {
+  position: static;
+  transform: none;
+  margin-top: 0.3rem;
+}
+
+.ziwu__steps {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 1rem;
+}
+
+.ziwu-card__slot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--sword);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+.ziwu-card__advice {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.ziwu-card__point {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-left: 3px solid var(--sword);
+  background: rgba(20, 23, 44, 0.5);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.9rem;
+}
+
+/* ---------- 臟腑意念導引卡 (organ breathing cards) ---------- */
+
+.meridians__stage {
+  position: relative;
+  scroll-margin-top: 0.5rem;
+}
+
+.breath-live {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.9rem 0.8rem;
+  margin: 0.2rem auto 0;
+  width: min(92vw, 360px);
+  background: rgba(20, 23, 44, 0.6);
+  border: 1px solid color-mix(in srgb, var(--sword) 35%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.breath-live .breath-dial {
+  position: static;
+  transform: scale(0.78);
+  margin: -0.8rem 0 -0.9rem;
+}
+
+.breath-live__text {
+  margin: 0;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.6;
+  min-height: 3.2em;
+}
+
+.breath-card__path {
+  margin: 0;
+  color: var(--sword);
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+}
+
+.breath-card__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.breath-card__steps li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border-left: 3px solid rgba(239, 228, 204, 0.18);
+  background: rgba(20, 23, 44, 0.45);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: border-color 300ms, background 300ms;
+}
+
+.breath-card__steps li.is-on {
+  border-left-color: var(--sword);
+  background: rgba(20, 23, 44, 0.85);
+}
+
+.breath-card__steps strong {
+  font-size: 0.85rem;
+  color: var(--paper-dim);
+  letter-spacing: 0.05em;
+}
+
+/* ---------- 峨眉六字訣 (six healing sounds) ---------- */
+
+.routine-card--sounds {
+  border-color: rgba(255, 138, 61, 0.22);
+  background: linear-gradient(160deg, rgba(58, 34, 40, 0.85), rgba(22, 25, 50, 0.92));
+}
+
+.routine-card--sounds::after {
+  border-color: rgba(255, 138, 61, 0.16);
+}
+
+.routine-card__tag--sound {
+  border-color: rgba(255, 138, 61, 0.5);
+  color: #ffb37a !important;
+}
+
+.sound-row {
+  display: flex;
+  gap: 0.7rem;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+}
+
+.sound-row span {
+  color: var(--sword);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--sword) 45%, transparent);
+}
+
+.sound-chip__char {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+
+.sound-card__char {
+  font-size: 2.2rem;
+  margin-right: 0.15rem;
+  vertical-align: -0.12em;
+}
+
+.sound-live__char {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--sword);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--sword) 55%, transparent);
+}
+
+.sound-live__char span {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--paper-dim);
+  text-shadow: none;
+}
+
+.sound-meter {
+  display: block;
+  width: 70%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(239, 228, 204, 0.12);
+  overflow: hidden;
+}
+
+.sound-meter__fill {
+  display: block;
+  height: 100%;
+  background: var(--sword);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.sound-set {
+  --sword: var(--gold);
+  margin-top: 1rem;
+}
+
+.sound-mic {
+  display: grid;
+  gap: 0.4rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.sound-mic .bridge-toggle {
+  position: static;
+  justify-self: start;
+}
+
+/* ---------- 門派風格 (styles of the schools) ---------- */
+
+.home__style {
+  display: block;
+  margin: 0.5rem auto 0;
+  font-size: 0.9rem;
+}
+
+.home__style--wudang {
+  color: #8fe9d2;
+}
+
+.home__style--shaolin {
+  color: #ff9b6e;
+}
+
+.home__style--emei {
+  color: #c9b6ff;
+}
+
+.style-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.style-card {
+  --style: var(--gold);
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.1rem 1.1rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--style) 25%, transparent);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--style) 12%, rgba(22, 25, 50, 0.92)), rgba(22, 25, 50, 0.92));
+  transition: border-color 250ms, box-shadow 250ms;
+}
+
+.style-card--wudang {
+  --style: #3dd6b0;
+}
+
+.style-card--shaolin {
+  --style: #e4472b;
+}
+
+.style-card--emei {
+  --style: #a98bff;
+}
+
+.style-card.is-on {
+  border-color: var(--style);
+  box-shadow: 0 0 0 1px var(--style), 0 10px 30px -14px var(--style);
+}
+
+.style-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-family: var(--font-serif);
+}
+
+.style-card p {
+  margin: 0;
+}
+
+.style-card__on {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--style);
+  color: var(--style);
+}
+
+.style-card__motto {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: color-mix(in srgb, var(--style) 55%, var(--paper));
+  letter-spacing: 0.05em;
+}
+
+.style-preview {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  background: rgba(10, 12, 26, 0.55);
+}
+
+.style-preview__path {
+  fill: none;
+  stroke: rgba(239, 228, 204, 0.12);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.style-cue {
+  margin: 0.45rem 0 0;
+  font-size: 0.92rem;
+  color: var(--paper-dim);
+}
+
+.style-cue strong {
+  font-weight: 600;
+}
+
+.style-cue--wudang strong {
+  color: #8fe9d2;
+}
+
+.style-cue--shaolin strong {
+  color: #ff9b6e;
+}
+
+.style-cue--emei strong {
+  color: #c9b6ff;
+}
+
+.settings-style {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+}
+
+/* ---------- 易筋經暖身 (Yijinjing warm-up) ---------- */
+
+.spine-3d-wrap {
+  position: relative;
+  width: min(92vw, 360px);
+  height: min(48vh, 420px);
+}
+
+.spine-3d {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.warmup-live__move {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--gold);
+}
+
+.warmup-live__move span {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--paper-dim);
+}
+
+.warmup-done__motto {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  color: var(--gold);
+  text-align: center;
+}
+
+.warmup__start {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin: 0.6rem 0 1.2rem;
+}
+
+.warmup-moves {
+  list-style: none;
+  counter-reset: move;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.warmup-moves li {
+  counter-increment: move;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid rgba(239, 228, 204, 0.16);
+  background: rgba(20, 23, 44, 0.5);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: border-color 250ms, background 250ms;
+}
+
+.warmup-moves li.is-on {
+  border-left-color: var(--gold);
+  background: rgba(40, 36, 52, 0.85);
+}
+
+.warmup-moves p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.warmup-moves__head {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.warmup-moves__head:disabled {
+  cursor: default;
+}
+
+.warmup-moves__head strong::before {
+  content: counter(move) '. ';
+  color: var(--gold);
+}
+
+.warmup-moves__caution {
+  color: #ffb37a;
+  font-size: 0.9rem;
+}
+
+.practice__warmup {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+/* ---------- 硬氣功、軟氣功與輕功 (hard/soft qigong and qinggong) ---------- */
+
+.physics-card {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 1.1rem 1rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: rgba(20, 23, 44, 0.72);
+  border: 1px solid rgba(239, 228, 204, 0.1);
+}
+
+.physics-card h2,
+.physics-card h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  color: var(--gold);
+}
+
+.physics-card h2 {
+  font-size: 1.3rem;
+}
+
+.physics-card h3 {
+  font-size: 1.05rem;
+  margin-top: 0.4rem;
+}
+
+.physics-card p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.physics-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.physics-compare th,
+.physics-compare td {
+  padding: 0.5rem 0.4rem;
+  border-top: 1px solid rgba(239, 228, 204, 0.1);
+  text-align: left;
+  vertical-align: top;
+}
+
+.physics-compare thead th {
+  border-top: 0;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+}
+
+.physics-compare tbody th {
+  color: var(--paper-dim);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.physics-compare__hard {
+  color: #ff8a5c;
+}
+
+.physics-compare__soft {
+  color: #6fd6b4;
+}
+
+.physics-figure {
+  width: 100%;
+  max-width: 360px;
+  justify-self: center;
+  overflow: visible;
+}
+
+.physics-figure__body {
+  fill: rgba(239, 228, 204, 0.22);
+}
+
+.physics-figure__ground {
+  fill: rgba(239, 228, 204, 0.12);
+}
+
+.physics-figure__nail {
+  fill: #b9c2e8;
+}
+
+.physics-figure__arrow {
+  stroke: #6fd6b4;
+  stroke-width: 2;
+  transition: stroke 200ms;
+}
+
+.physics-figure__arrow.is-danger {
+  stroke: #ff5a4e;
+}
+
+.physics-figure__person {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.physics-figure__person circle {
+  fill: var(--paper);
+  stroke: none;
+}
+
+.physics-figure__force {
+  stroke: #ff8a5c;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.physics-figure__force-head {
+  fill: #ff8a5c;
+}
+
+.physics-figure__label {
+  fill: #ff8a5c;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.physics-slider {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.95rem;
+}
+
+.physics-slider input {
+  width: 100%;
+  accent-color: var(--gold);
+}
+
+.physics-result {
+  font-weight: 600;
+  color: #6fd6b4;
+}
+
+.physics-result.is-danger,
+.physics-numbers .is-danger {
+  color: #ff7a6e;
+}
+
+.physics-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.physics-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.physics-numbers div {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: rgba(239, 228, 204, 0.06);
+  text-align: center;
+}
+
+.physics-numbers dt {
+  font-size: 0.78rem;
+  color: var(--paper-dim);
+}
+
+.physics-numbers dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.physics-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+  line-height: 1.6;
+}
+
+.physics-safety {
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 0.9rem;
+  border-left: 3px solid #ffb37a;
+  background: rgba(255, 179, 122, 0.08);
+  line-height: 1.65;
+  font-size: 0.92rem;
 }

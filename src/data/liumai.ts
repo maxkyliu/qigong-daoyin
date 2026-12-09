@@ -4,7 +4,7 @@ import type { Bilingual } from './acupoints'
 /*
  * 六脈神劍 — the six "swords" of Jin Yong's 天龍八部 are named after the six
  * fingertip points where the hand's three yin and three yang channels end
- * (spec §1.4 and §5.3). The novel's sword qi is fiction; the channels are not.
+ * (spec §2 and §8.3). The novel's sword qi is fiction; the channels are not.
  */
 
 export interface Sword {
@@ -14,7 +14,7 @@ export interface Sword {
   readonly meridian: Bilingual
   /** The fingertip acupoint the sword is named after. */
   readonly pointId: string
-  /** 循行路線 (spec §1.4). */
+  /** 循行路線 (spec §2). */
   readonly route: Bilingual
   readonly nerve: Bilingual
   readonly effect: Bilingual
@@ -24,7 +24,7 @@ export interface Sword {
   readonly color: string
   /** The whole surface route in its flow direction, as acupoint ids (yin: chest → fingertip; yang: fingertip → face). */
   readonly pathway: readonly string[]
-  /** 關鍵穴位 (spec §1.4), in route order. */
+  /** 關鍵穴位 (spec §2), in route order. */
   readonly keyPoints: readonly string[]
   /** Where the fingertip breathing starts: the chest or shoulder end of the arm. */
   readonly armStart: string
@@ -152,7 +152,7 @@ export const findSword = (id: string | undefined): Sword => SWORDS.find((s) => s
 
 export const swordRoutineId = (sword: Sword): string => `liumai-${sword.id}`
 
-/** Route drawn from the fingertip back up (the page's trace, §5.3 "自指尖逆流沿手臂向上"). */
+/** Route drawn from the fingertip back up (the page's trace, §8.3 "自指尖逆流沿手臂向上"). */
 export const fromFingertip = (sword: Sword): readonly string[] =>
   sword.isYang ? sword.pathway : [...sword.pathway].reverse()
 
@@ -163,7 +163,7 @@ export function armPath(sword: Sword): readonly string[] {
 }
 
 /**
- * 指尖意念吐納 (§5.3): inhale — lead the breath from the chest down the arm into
+ * 指尖意念吐納 (§8.3): inhale — lead the breath from the chest down the arm into
  * the fingertip; exhale — relax the fingers and rest the mind on the fingertip.
  * The channel's whole route stays softly lit behind.
  */

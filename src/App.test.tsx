@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
 import { parseRoute, parseRouteArg } from './hooks/useHashRoute'
@@ -80,9 +80,45 @@ describe('App', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Pathways & acupoints' }))
     expect(await screen.findByRole('heading', { name: 'Pathways & acupoints', level: 1 })).toBeInTheDocument()
-    fireEvent.click(screen.getByText('Small intestine channel (hand taiyang)'))
-    fireEvent.click(screen.getAllByRole('button', { name: 'Animate' }).at(-1) as HTMLElement)
+    const row = screen.getByText('Small intestine channel (hand taiyang)').closest('details') as HTMLElement
+    fireEvent.click(within(row).getByText('Small intestine channel (hand taiyang)'))
+    fireEvent.click(within(row).getByRole('button', { name: 'Animate' }))
     expect(await screen.findByRole('heading', { name: 'Shaoze Sword' })).toBeInTheDocument()
+  })
+
+  test('the twelve-channel map opens from Home and links into a 六脈 sword', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en' }))
+    render(<App />)
+    expect(screen.getByText(/is at its peak/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Open the map' }))
+    expect(await screen.findByRole('heading', { name: 'Twelve channels & organs', level: 1 })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Lungs/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'See its Six Meridian Sword arm animation' }))
+    expect(await screen.findByRole('heading', { name: 'Shaoshang Sword' })).toBeInTheDocument()
+  })
+
+  test('the organ clock opens from Home and from the map, and links back to the map', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en' }))
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Organ clock' }))
+    expect(await screen.findByRole('heading', { name: 'Organ clock (子午流注)', level: 1 })).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Organ clock dial' }), { key: 'ArrowRight' })
+    const channel = screen.getByRole('heading', { level: 2 }).textContent
+    fireEvent.click(screen.getByRole('button', { name: 'See this channel on the 3D map' }))
+    expect(await screen.findByRole('heading', { name: 'Twelve channels & organs', level: 1 })).toBeInTheDocument()
+    expect(document.querySelector('.meridian-card h2')).toHaveTextContent(channel as string)
+    fireEvent.click(screen.getByRole('button', { name: 'Organ clock →' }))
+    expect(await screen.findByRole('heading', { name: 'Organ clock (子午流注)', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(channel as string)
+  })
+
+  test('the six healing sounds open from Home', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en' }))
+    render(<App />)
+    const card = screen.getByRole('region', { name: 'Emei six healing sounds' })
+    fireEvent.click(within(card).getByRole('button', { name: 'Start' }))
+    expect(await screen.findByRole('heading', { name: 'Emei six healing sounds', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: /噓 xū · Liver/ })).toBeInTheDocument()
   })
 
   test('a finished session is saved with the routine it practised', async () => {
@@ -98,11 +134,42 @@ describe('App', () => {
     expect(await screen.findByText(/Last session: .*Eight Meridians 3 · Legs · 1 cycles/)).toBeInTheDocument()
   })
 
+  test('the Orbit offers the Yijinjing warm-up first; a finished warm-up is saved and leads back to the Orbit', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en', sound: false, vibration: false }))
+    window.location.hash = '#/practice/bamai1'
+    const { unmount } = render(<App />)
+    expect(screen.queryByRole('button', { name: /Warm up with Yijinjing first/ })).not.toBeInTheDocument()
+    unmount()
+
+    window.location.hash = '#/practice/xiaozhoutian'
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /Warm up with Yijinjing first/ }))
+    await act(async () => {}) // the hash change
+    expect(screen.getByRole('heading', { name: 'Yijinjing warm-up', level: 1 })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Start the warm-up/ }))
+    act(() => vi.advanceTimersByTime(300_000))
+    vi.useRealTimers()
+    expect(JSON.parse(localStorage.getItem('qigong.history.v1') ?? '[]')[0]).toMatchObject({ routineId: 'yjj-warmup', cycles: 6 })
+    fireEvent.click(screen.getByRole('button', { name: 'On to the Microcosmic Orbit' }))
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/practice/xiaozhoutian')
+  })
+
+  test('Home opens the hard qigong and qinggong page from the research card', async () => {
+    localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true, lang: 'en' }))
+    window.location.hash = '#/'
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Hard qigong & qinggong' }))
+    expect(await screen.findByRole('heading', { name: 'Hard qigong, soft qigong and qinggong', level: 1 })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/physics')
+  })
+
   test('sources screen lists all ten references with safe external links', () => {
     localStorage.setItem('qigong.settings.v1', JSON.stringify({ safetyAccepted: true }))
     window.location.hash = '#/sources'
     render(<App />)
-    expect(screen.getAllByRole('listitem')).toHaveLength(10)
+    expect(screen.getAllByRole('listitem')).toHaveLength(19)
     screen.getAllByRole('link').forEach((a) => expect(a).toHaveAttribute('rel', 'noopener noreferrer'))
   })
 })

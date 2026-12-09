@@ -3,7 +3,7 @@ import type { Vec3 } from './body3d'
 import { SWORDS } from './liumai'
 
 /*
- * 3D positions for the 六脈 arm view (spec §5.3 "3D 手部模型"), from the flat arm figure:
+ * 3D positions for the 六脈 arm view (spec §8.3 "3D 手部模型"), from the flat arm figure:
  * x and height come straight from it; depth puts the hand-yin channels on the front
  * (palm side) of the arm and the hand-yang channels on the back, at roughly the arm's
  * radius for that part of the limb. Chest, back, neck and face points have set depths.

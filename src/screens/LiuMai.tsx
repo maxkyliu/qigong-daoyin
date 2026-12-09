@@ -36,7 +36,7 @@ function rayEnd(sword: Sword): Point {
   return { x: tip.x + (dx / len) * RAY_LENGTH, y: tip.y + (dy / len) * RAY_LENGTH }
 }
 
-/** Spec §5.3: the nerves the selected channel is linked to light up; the rest stay faint. */
+/** Spec §8.3: the nerves the selected channel is linked to light up; the rest stay faint. */
 function NerveLayer({ selected }: { selected: Sword }) {
   const { pick } = useI18n()
   const linked = new Set(SWORD_NERVES[selected.id] ?? [])
@@ -93,7 +93,7 @@ function ChannelFigure({
           d={smoothPath(at(s.pathway))}
         />
       ))}
-      {/* traced from the fingertip back along the whole route (§5.3 "自指尖逆流沿手臂向上") */}
+      {/* traced from the fingertip back along the whole route (§8.3 "自指尖逆流沿手臂向上") */}
       <g key={selected.id} style={{ color: selected.color }} filter="url(#lm-glow)">
         <path
           className={`lm-trace${selected.isYang ? ' lm-trace--yang' : ''}`}

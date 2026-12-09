@@ -2,7 +2,7 @@ import type { Point } from '../engine/geometry'
 import type { Bilingual } from './acupoints'
 
 /*
- * Main upper-limb nerves on the arm figure (spec §5.3 "神經束連動高亮", §5.4 chart 2
+ * Main upper-limb nerves on the arm figure (spec §8.3 "神經束連動高亮", §8.5 chart 2
  * "神經網絡開關"): schematic courses for learning, not a dissection map.
  * Same coordinates as the arm figure: palm forward, thumb on the right.
  */
@@ -74,7 +74,7 @@ export const NERVES: readonly Nerve[] = [
   },
 ]
 
-/** Nerves each sword's channel is linked to (spec §1.4 神經解剖); facial and cervical branches are not drawn. */
+/** Nerves each sword's channel is linked to (spec §2 神經解剖); facial and cervical branches are not drawn. */
 export const SWORD_NERVES: Readonly<Record<string, readonly Nerve['id'][]>> = {
   shaoshang: ['musculocutaneous', 'radial'],
   shangyang: ['radial'],

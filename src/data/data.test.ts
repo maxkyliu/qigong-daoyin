@@ -93,9 +93,12 @@ describe('routine data', () => {
 })
 
 describe('sources', () => {
-  test('ten sources, linked ones use https', () => {
-    expect(SOURCES).toHaveLength(10)
+  test('the guide’s 19 sources in order, linked ones use https', () => {
+    expect(SOURCES.map((s) => s.id)).toEqual(Array.from({ length: 19 }, (_, i) => i + 1))
     SOURCES.filter((s) => s.url).forEach((s) => expect(s.url).toMatch(/^https:\/\//))
+    expect(SOURCES.find((s) => s.title.startsWith('輕功'))?.url).toBe(
+      'https://zh.wikipedia.org/zh-tw/%E8%BC%95%E5%8A%9F',
+    )
   })
 })
 

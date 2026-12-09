@@ -1,7 +1,7 @@
 import type { Routine, RoutineStep } from '../engine/types'
 
 /*
- * 開通八脈法 — four stages (spec §3.1 and §5.2).
+ * 開通八脈法 — four stages (spec §4.1 and §8.2).
  * Stage 1 uses the side figure; stages 2–4 use the front figure, where `mirror`
  * runs the flow down both arms / legs at once.
  */

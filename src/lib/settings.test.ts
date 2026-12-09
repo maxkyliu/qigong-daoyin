@@ -89,3 +89,11 @@ describe('storage round trip', () => {
     expect(loadHistory().map((r) => r.cycles)).toEqual([3, 9])
   })
 })
+
+describe('門派 style setting', () => {
+  test('keeps a known style, and falls back to the app’s own for anything else', () => {
+    expect(parseSettings({ style: 'emei' }).style).toBe('emei')
+    expect(parseSettings({ style: 'kunlun' }).style).toBe('classic')
+    expect(parseSettings({}).style).toBe('classic')
+  })
+})

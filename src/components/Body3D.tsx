@@ -3,26 +3,22 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   CatmullRomCurve3,
   Color,
   Group,
   Mesh,
   MeshBasicMaterial,
-  PerspectiveCamera,
   Points,
   PointsMaterial,
-  Scene,
   SphereGeometry,
   TubeGeometry,
   Vector3,
-  WebGLRenderer,
-  type BufferGeometry as Geometry,
-  type Material,
 } from 'three'
 import { auraCentre, channels3D } from '../data/body3d'
-import { ellipsoid, glassMaterial, limb, v3 } from './three3d'
+import { buildBody, createStage, dotTexture, glassMaterial, v3 } from './three3d'
 import type { Routine } from '../engine/types'
+import type { PracticeStyle } from '../data/styles'
+import { particleColor3D } from '../engine/flowStyle'
 import type { FlowHandle } from './FlowLayer'
 
 /** Same colour tones as the flat view's lit channels (.channel-lit--0…3). */
@@ -31,8 +27,6 @@ const AURA_MIN = 36
 const AURA_MAX = 175
 const SCALE = 0.01
 const TURN_SPEED = 0.32 // radians per second when turning on its own
-const DRAG_SPEED = 0.012 // radians per pixel
-const RESUME_AFTER_MS = 2500
 const PARTICLES_PER_CHANNEL = 5
 const PARTICLE_SIZE = 9 // figure units
 const FLOW_SPEED = 0.11 // channel lengths per second
@@ -43,62 +37,32 @@ interface Body3DProps {
   onPointReached: (id: string) => void
   /** WebGL could not start: the caller shows the flat figure instead. */
   onUnsupported: () => void
+  /** 門派 style of the particles (spec §6.1). */
+  style?: PracticeStyle
   ref?: Ref<FlowHandle>
 }
 
 const easeInOutSine = (x: number): number => -(Math.cos(Math.PI * x) - 1) / 2
-
-/** A stylised body in figure units (y up, centred on the navel height of the flat figures). */
-function buildBody(mat: Material): Group {
-  const body = new Group()
-  const ball = new SphereGeometry(1, 32, 24)
-  body.add(ellipsoid(ball, mat, { x: 0, y: 244, z: 4 }, { x: 30, y: 38, z: 33 }))
-  body.add(limb(mat, { x: 0, y: 212, z: 0 }, { x: 0, y: 176, z: 0 }, 13))
-  body.add(ellipsoid(ball, mat, { x: 0, y: 110, z: 0 }, { x: 48, y: 72, z: 36 }))
-  body.add(ellipsoid(ball, mat, { x: 0, y: 25, z: 2 }, { x: 40, y: 55, z: 32 }))
-  body.add(ellipsoid(ball, mat, { x: 0, y: -35, z: -2 }, { x: 44, y: 38, z: 33 }))
-  ;[1, -1].forEach((s) => {
-    body.add(ellipsoid(ball, mat, { x: s * 52, y: 156, z: 0 }, { x: 16, y: 14, z: 16 }))
-    body.add(limb(mat, { x: s * 58, y: 158, z: 0 }, { x: s * 79, y: 64, z: 2 }, 11))
-    body.add(limb(mat, { x: s * 79, y: 64, z: 2 }, { x: s * 89, y: -22, z: 5 }, 9))
-    body.add(ellipsoid(ball, mat, { x: s * 92, y: -48, z: 7 }, { x: 6, y: 24, z: 10 }))
-    body.add(limb(mat, { x: s * 26, y: -62, z: 0 }, { x: s * 24, y: -162, z: 2 }, 19))
-    body.add(limb(mat, { x: s * 24, y: -162, z: 2 }, { x: s * 21, y: -256, z: -2 }, 12))
-    body.add(ellipsoid(ball, mat, { x: s * 24, y: -282, z: 12 }, { x: 11, y: 8, z: 26 }))
-  })
-  return body
-}
-
-/** A soft round dot for the flowing particles. */
-function dotTexture(): CanvasTexture | null {
-  const c = document.createElement('canvas')
-  c.width = c.height = 32
-  const ctx = c.getContext('2d')
-  if (!ctx) return null
-  const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16)
-  g.addColorStop(0, 'rgba(255,255,255,1)')
-  g.addColorStop(0.4, 'rgba(255,255,255,0.6)')
-  g.addColorStop(1, 'rgba(255,255,255,0)')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, 32, 32)
-  return new CanvasTexture(c)
-}
 
 interface Scene3D {
   readonly setAura: (radius: number | null) => void
   readonly dispose: () => void
 }
 
-function buildScene(canvas: HTMLCanvasElement, routine: Routine, reducedMotion: boolean): Scene3D {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-  const scene = new Scene()
-  const camera = new PerspectiveCamera(30, 1, 0.1, 100)
-  camera.position.set(0, 0.1, 12.5)
+function buildScene(canvas: HTMLCanvasElement, routine: Routine, reducedMotion: boolean, style: PracticeStyle): Scene3D {
+  const particles: { update: (t: number) => void } = { update: () => {} }
+  const stage = createStage(canvas, {
+    reducedMotion,
+    cameraY: 0.1,
+    distance: 12.5,
+    fitWidth: 7.2,
+    turnSpeed: TURN_SPEED,
+    onFrame: (now) => particles.update(now / 1000),
+  })
 
   const root = new Group()
   root.scale.setScalar(SCALE)
-  scene.add(root)
+  stage.turn.add(root)
 
   const bodyMat = glassMaterial('#262c52', '#8c9bff')
   root.add(buildBody(bodyMat))
@@ -117,8 +81,12 @@ function buildScene(canvas: HTMLCanvasElement, routine: Routine, reducedMotion: 
   const count = curves.length * PARTICLES_PER_CHANNEL
   const positions = new Float32Array(count * 3)
   const colors = new Float32Array(count * 3)
+  const tint = new Color()
   curves.forEach(({ color }, ci) => {
-    for (let k = 0; k < PARTICLES_PER_CHANNEL; k++) color.toArray(colors, (ci * PARTICLES_PER_CHANNEL + k) * 3)
+    for (let k = 0; k < PARTICLES_PER_CHANNEL; k++) {
+      tint.set(particleColor3D(style, `#${color.getHexString()}`, k))
+      tint.toArray(colors, (ci * PARTICLES_PER_CHANNEL + k) * 3)
+    }
   })
   const particleGeo = new BufferGeometry()
   particleGeo.setAttribute('position', new BufferAttribute(positions, 3))
@@ -142,53 +110,8 @@ function buildScene(canvas: HTMLCanvasElement, routine: Routine, reducedMotion: 
   if (centre) aura.position.copy(v3(centre))
   root.add(aura)
 
-  // turning: on its own, or by dragging
-  let angle = 0
-  let lastDragAt = -Infinity
-  let dragX: number | null = null
-  const onDown = (e: PointerEvent): void => {
-    dragX = e.clientX
-    canvas.setPointerCapture(e.pointerId)
-  }
-  const onMove = (e: PointerEvent): void => {
-    if (dragX === null) return
-    angle += (e.clientX - dragX) * DRAG_SPEED
-    dragX = e.clientX
-    lastDragAt = performance.now()
-  }
-  const onUp = (): void => {
-    dragX = null
-    lastDragAt = performance.now()
-  }
-  canvas.addEventListener('pointerdown', onDown)
-  canvas.addEventListener('pointermove', onMove)
-  canvas.addEventListener('pointerup', onUp)
-  canvas.addEventListener('pointercancel', onUp)
-
-  const resize = (): void => {
-    const { clientWidth: w, clientHeight: h } = canvas
-    if (!w || !h) return
-    renderer.setSize(w, h, false)
-    camera.aspect = w / h
-    // keep the whole figure in view on narrow screens
-    camera.position.z = Math.max(12.5, 7.2 / camera.aspect)
-    camera.updateProjectionMatrix()
-  }
-  const observer = new ResizeObserver(resize)
-  observer.observe(canvas)
-  resize()
-
-  let frame = 0
-  let last = performance.now()
   const point = new Vector3()
-  const loop = (now: number): void => {
-    const dt = Math.min(0.1, (now - last) / 1000)
-    last = now
-    const isIdle = dragX === null && now - lastDragAt > RESUME_AFTER_MS
-    if (isIdle && !reducedMotion) angle += TURN_SPEED * dt
-    root.rotation.y = angle
-
-    const t = now / 1000
+  particles.update = (t) => {
     curves.forEach(({ curve }, ci) => {
       for (let k = 0; k < PARTICLES_PER_CHANNEL; k++) {
         const u = (((reducedMotion ? 0 : t * FLOW_SPEED) + k / PARTICLES_PER_CHANNEL) % 1 + 1) % 1
@@ -197,10 +120,7 @@ function buildScene(canvas: HTMLCanvasElement, routine: Routine, reducedMotion: 
       }
     })
     particleGeo.attributes.position.needsUpdate = true
-    renderer.render(scene, camera)
-    frame = requestAnimationFrame(loop)
   }
-  frame = requestAnimationFrame(loop)
 
   return {
     setAura(radius) {
@@ -208,27 +128,14 @@ function buildScene(canvas: HTMLCanvasElement, routine: Routine, reducedMotion: 
       if (radius !== null) aura.scale.setScalar(radius)
     },
     dispose() {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-      canvas.removeEventListener('pointerdown', onDown)
-      canvas.removeEventListener('pointermove', onMove)
-      canvas.removeEventListener('pointerup', onUp)
-      canvas.removeEventListener('pointercancel', onUp)
-      scene.traverse((o) => {
-        const mesh = o as Mesh
-        if (mesh.geometry) (mesh.geometry as Geometry).dispose()
-        const m = mesh.material as Material | Material[] | undefined
-        if (Array.isArray(m)) m.forEach((x) => x.dispose())
-        else m?.dispose()
-      })
+      stage.dispose()
       dot?.dispose()
-      renderer.dispose()
     },
   }
 }
 
-/** Spec §5.2 stage 4: all eight vessels lit on a body you can turn through 360°. */
-export default function Body3D({ routine, reducedMotion, onPointReached, onUnsupported, ref }: Body3DProps) {
+/** Spec §8.2 stage 4: all eight vessels lit on a body you can turn through 360°. */
+export default function Body3D({ routine, reducedMotion, onPointReached, onUnsupported, style = 'classic', ref }: Body3DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const scene3d = useRef<Scene3D | null>(null)
   const lastSegment = useRef(-1)
@@ -244,7 +151,7 @@ export default function Body3D({ routine, reducedMotion, onPointReached, onUnsup
     const canvas = canvasRef.current
     if (!canvas) return
     try {
-      scene3d.current = buildScene(canvas, routine, reducedMotion)
+      scene3d.current = buildScene(canvas, routine, reducedMotion, style)
     } catch {
       onFail.current() // no WebGL after all (blocked, lost context, very old device)
       return
@@ -253,7 +160,7 @@ export default function Body3D({ routine, reducedMotion, onPointReached, onUnsup
       scene3d.current?.dispose()
       scene3d.current = null
     }
-  }, [routine, reducedMotion])
+  }, [routine, reducedMotion, style])
 
   useImperativeHandle(ref, () => ({
     render(sample) {

@@ -1,4 +1,5 @@
 import { SWIRL_CIRCLE_OPTIONS, type SwirlCircles } from '../engine/timeline'
+import { isPracticeStyle, type PracticeStyle } from '../data/styles'
 import type { BreathRatio } from '../engine/types'
 import { DEFAULT_LANG, isLang, type Lang } from '../i18n/translate'
 
@@ -23,6 +24,8 @@ export interface Settings {
   readonly voice: boolean
   readonly chineseVoice: ChineseVoice
   readonly vibration: boolean
+  /** 門派 style of the flow visuals (spec §6.1). */
+  readonly style: PracticeStyle
   readonly safetyAccepted: boolean
 }
 
@@ -43,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voice: false,
   chineseVoice: 'yue',
   vibration: true,
+  style: 'classic',
   safetyAccepted: false,
 }
 
@@ -76,6 +80,7 @@ export function parseSettings(raw: unknown): Settings {
     voice: bool(raw.voice, d.voice),
     chineseVoice: raw.chineseVoice === 'cmn' || raw.chineseVoice === 'yue' ? raw.chineseVoice : d.chineseVoice,
     vibration: bool(raw.vibration, d.vibration),
+    style: isPracticeStyle(raw.style) ? raw.style : d.style,
     safetyAccepted: bool(raw.safetyAccepted, d.safetyAccepted),
   }
 }

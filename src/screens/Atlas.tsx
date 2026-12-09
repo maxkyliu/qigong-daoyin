@@ -28,6 +28,22 @@ function ChannelRow({ c, onOpen }: { c: AtlasChannel; onOpen: AtlasProps['onOpen
             <span>{t('atlas.confluent')}</span> {pick(c.confluent)}
           </p>
         )}
+        {(c.nerve || c.benefit) && (
+          <dl className="atlas-row__facts">
+            {c.nerve && (
+              <>
+                <dt>{t('atlas.nerve')}</dt>
+                <dd>{pick(c.nerve)}</dd>
+              </>
+            )}
+            {c.benefit && (
+              <>
+                <dt>{t('atlas.benefit')}</dt>
+                <dd>{pick(c.benefit)}</dd>
+              </>
+            )}
+          </dl>
+        )}
         <table className="atlas-points">
           <thead>
             <tr>

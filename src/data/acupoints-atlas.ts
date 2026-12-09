@@ -1,0 +1,141 @@
+import type { Acupoint } from './acupoints'
+
+/**
+ * Key points that no flat figure draws: the guide's master table (§7) and the
+ * 十二正經 map (§5, §8.4). Reference entries with no figure positions.
+ */
+export const ATLAS_ONLY_POINTS: readonly Acupoint[] = [
+  {
+    id: 'wushu',
+    name: { zh: '五樞', en: 'Wushu' },
+    code: 'GB27',
+    location: { zh: '側腹，髂前上棘前方，橫平臍下 3 寸', en: 'Side of the lower abdomen, in front of the anterior superior iliac spine, level with 3 cun below the navel' },
+    effect: { zh: '帶脈交會穴；調經止帶、理下焦', en: 'Meeting point with the Belt Vessel; regulates the lower burner' },
+  },
+  {
+    id: 'weidao',
+    name: { zh: '維道', en: 'Weidao' },
+    code: 'GB28',
+    location: { zh: '五樞前下方 0.5 寸', en: '0.5 cun in front of and below Wushu' },
+    effect: { zh: '帶脈交會穴；固攝下焦', en: 'Meeting point with the Belt Vessel; secures the lower burner' },
+  },
+  {
+    id: 'yinjiao',
+    name: { zh: '陰交', en: 'Yinjiao' },
+    code: 'CV7',
+    location: { zh: '前正中線，臍下 1 寸', en: 'On the front midline, 1 cun below the navel' },
+    effect: { zh: '任、衝、足少陰之會；調理下焦氣血', en: 'Where Ren, Chong and the kidney channel meet; regulates qi and blood of the lower abdomen' },
+  },
+  {
+    id: 'henggu',
+    name: { zh: '橫骨', en: 'Henggu' },
+    code: 'KI11',
+    location: { zh: '臍下 5 寸，恥骨聯合上緣，前正中線旁開 0.5 寸', en: '5 cun below the navel at the top of the pubic bone, 0.5 cun from the midline' },
+    effect: { zh: '衝脈與腎經交會；益腎助陽', en: 'Chong meets the kidney channel; supports the kidneys' },
+  },
+  {
+    id: 'qixue',
+    name: { zh: '氣穴', en: 'Qixue' },
+    code: 'KI13',
+    location: { zh: '臍下 3 寸，前正中線旁開 0.5 寸', en: '3 cun below the navel, 0.5 cun from the midline' },
+    effect: { zh: '衝脈與腎經交會；調理衝任', en: 'Chong meets the kidney channel; regulates Chong and Ren' },
+  },
+  {
+    id: 'youmen',
+    name: { zh: '幽門', en: 'Youmen' },
+    code: 'KI21',
+    location: { zh: '臍上 6 寸，前正中線旁開 0.5 寸', en: '6 cun above the navel, 0.5 cun from the midline' },
+    effect: { zh: '衝脈上行至胸之處；寬胸和胃', en: 'Where the Chong vessel rises toward the chest; eases the chest and stomach' },
+  },
+  {
+    id: 'taixi',
+    name: { zh: '太溪', en: 'Taixi' },
+    code: 'KI3',
+    location: { zh: '內踝尖與跟腱之間的凹陷處', en: 'In the hollow between the tip of the inner ankle and the Achilles tendon' },
+    effect: { zh: '腎經原穴；滋陰益腎', en: 'Source point of the kidney channel; nourishes kidney yin' },
+  },
+  {
+    id: 'yingu',
+    name: { zh: '陰谷', en: 'Yingu' },
+    code: 'KI10',
+    location: { zh: '膝後膕窩內側，半腱肌腱與半膜肌腱之間', en: 'Inner side of the back of the knee, between the semitendinosus and semimembranosus tendons' },
+    effect: { zh: '腎經合穴；益腎、利下肢', en: 'Sea point of the kidney channel; supports the kidneys and the legs' },
+  },
+  {
+    id: 'tianshu',
+    name: { zh: '天樞', en: 'Tianshu' },
+    code: 'ST25',
+    location: { zh: '肚臍旁開 2 寸', en: '2 cun beside the navel' },
+    effect: { zh: '大腸募穴；調理腸胃', en: 'Front-mu point of the large intestine; settles the gut' },
+  },
+  {
+    id: 'zusanli',
+    name: { zh: '足三里', en: 'Zusanli' },
+    code: 'ST36',
+    location: { zh: '膝眼下 3 寸，脛骨前緣外一橫指', en: '3 cun below the knee, one finger-width outside the shin bone' },
+    effect: { zh: '胃經合穴；健脾和胃、強身保健要穴', en: 'Sea point of the stomach channel; a classic point for digestion and general health' },
+  },
+  {
+    id: 'lidui',
+    name: { zh: '厲兌', en: 'Lidui' },
+    code: 'ST45',
+    location: { zh: '第二趾外側趾甲角旁', en: 'Outer corner of the second toenail' },
+    effect: { zh: '胃經井穴；經氣交接足太陰', en: 'Well point of the stomach channel; hands over to the spleen channel' },
+  },
+  {
+    id: 'yinbai',
+    name: { zh: '隱白', en: 'Yinbai' },
+    code: 'SP1',
+    location: { zh: '大趾內側趾甲角旁', en: 'Inner corner of the big toenail' },
+    effect: { zh: '脾經井穴；脾經起點', en: 'Well point and start of the spleen channel' },
+  },
+  {
+    id: 'jingming',
+    name: { zh: '睛明', en: 'Jingming' },
+    code: 'BL1',
+    location: { zh: '目內眥內上方凹陷處', en: 'Just above the inner corner of the eye' },
+    effect: { zh: '膀胱經起點；明目', en: 'Start of the bladder channel; brightens the eyes' },
+  },
+  {
+    id: 'weizhong',
+    name: { zh: '委中', en: 'Weizhong' },
+    code: 'BL40',
+    location: { zh: '膝後膕橫紋中點', en: 'Middle of the crease at the back of the knee' },
+    effect: { zh: '膀胱經合穴；「腰背委中求」，舒緩腰背', en: 'Sea point of the bladder channel; the classic point for the lower back' },
+  },
+  {
+    id: 'fengchi',
+    name: { zh: '風池', en: 'Fengchi' },
+    code: 'GB20',
+    location: { zh: '頸後枕骨下，胸鎖乳突肌與斜方肌之間凹陷', en: 'Below the skull at the back of the neck, in the hollow between the two big neck muscles' },
+    effect: { zh: '祛風清頭目、舒緩頸項', en: 'Clears the head and eyes, eases the neck' },
+  },
+  {
+    id: 'zuqiaoyin',
+    name: { zh: '足竅陰', en: 'Zuqiaoyin' },
+    code: 'GB44',
+    location: { zh: '第四趾外側趾甲角旁', en: 'Outer corner of the fourth toenail' },
+    effect: { zh: '膽經井穴；經氣交接足厥陰', en: 'Well point of the gallbladder channel; hands over to the liver channel' },
+  },
+  {
+    id: 'dadun',
+    name: { zh: '大敦', en: 'Dadun' },
+    code: 'LR1',
+    location: { zh: '大趾外側趾甲角旁', en: 'Outer corner of the big toenail' },
+    effect: { zh: '肝經井穴；肝經起點', en: 'Well point and start of the liver channel' },
+  },
+  {
+    id: 'taichong',
+    name: { zh: '太衝', en: 'Taichong' },
+    code: 'LR3',
+    location: { zh: '足背第一、二蹠骨結合部前方凹陷', en: 'On top of the foot, in the hollow where the first two long foot bones meet' },
+    effect: { zh: '肝經原穴；疏肝理氣、平肝', en: 'Source point of the liver channel; frees the liver qi' },
+  },
+  {
+    id: 'qimen',
+    name: { zh: '期門', en: 'Qimen' },
+    code: 'LR14',
+    location: { zh: '乳頭直下，第六肋間隙', en: 'Directly below the nipple, in the sixth rib space' },
+    effect: { zh: '肝之募穴；肝經終點，交接手太陰', en: 'Front-mu point of the liver; end of the liver channel, handing over to the lung channel' },
+  },
+]

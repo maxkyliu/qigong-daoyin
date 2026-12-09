@@ -1,6 +1,8 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
 import { mirrorPoint, pointIn } from '../data/acupoints'
 import { pointFractions, smoothPath, swirlOffset, type Point } from '../engine/geometry'
+import type { PracticeStyle } from '../data/styles'
+import { FLOW_MOTION, helixOffset, particleColor, rippleColor } from '../engine/flowStyle'
 import type { BodyView, FlowColor, Routine, RoutineStep, TimelineSample } from '../engine/types'
 
 const PARTICLES = 26
@@ -14,12 +16,6 @@ const ORBIT_RADIUS = 15
 const AURA_MIN = 36
 const AURA_MAX = 175
 const MIRROR = 'translate(300 0) scale(-1 1)'
-
-const COLORS: Record<FlowColor, { head: string; tail: string }> = {
-  yang: { head: '#ffe08a', tail: '#f08a24' },
-  yin: { head: '#b8fff0', tail: '#2ba6c4' },
-  neutral: { head: '#fff4dc', tail: '#f6c453' },
-}
 
 export interface FlowHandle {
   render: (sample: TimelineSample, time: number) => void
@@ -37,6 +33,8 @@ interface FlowLayerProps {
   swirlTurns: number
   reducedMotion: boolean
   onPointReached: (id: string) => void
+  /** 門派 style of the particles (spec §6.1). */
+  style?: PracticeStyle
   ref?: Ref<FlowHandle>
 }
 
@@ -66,7 +64,8 @@ function measure(el: SVGPathElement, step: RoutineStep, view: BodyView): Measure
 }
 
 /** Particles, travelled-path glow and acupoint ripples, all updated imperatively each frame. */
-export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, ref }: FlowLayerProps) {
+export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, style = 'classic', ref }: FlowLayerProps) {
+  const motion = FLOW_MOTION[style]
   const { view } = routine
   const steps = useMemo(() => [routine.prepare, ...routine.cycle, routine.close], [routine])
   const movingSteps = useMemo(() => steps.filter((s) => s.points.length > 1), [steps])
@@ -108,12 +107,11 @@ export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, 
         { transform: 'scale(0.15)', opacity: 0.95 },
         { transform: 'scale(1)', opacity: 0 },
       ],
-      { duration: reducedMotion ? 600 : 1400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      { duration: (reducedMotion ? 600 : 1400) * motion.ripple, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
     )
   }
 
-  const placeParticles = (positionAt: (i: number) => Point | null, color: FlowColor, isMirrored = false): void => {
-    const { head, tail } = COLORS[color]
+  const placeParticles = (positionAt: (i: number) => Point | null, color: FlowColor, isMirrored = false, time = 0): void => {
     particleEls.current.forEach((el, slot) => {
       if (!el) return
       const isMirrorSlot = slot >= PARTICLES
@@ -127,8 +125,8 @@ export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, 
       const k = i / PARTICLES
       el.setAttribute('cx', p.x.toFixed(1))
       el.setAttribute('cy', p.y.toFixed(1))
-      el.setAttribute('r', (i === 0 ? 4.2 : 3.2 * (1 - k) + 0.6).toFixed(2))
-      el.setAttribute('fill', i < 3 ? head : tail)
+      el.setAttribute('r', ((i === 0 ? 4.2 : 3.2 * (1 - k) + 0.6) * motion.size).toFixed(2))
+      el.setAttribute('fill', particleColor(style, color, i, time))
       el.setAttribute('opacity', (i === 0 ? 1 : 0.85 * (1 - k)).toFixed(2))
     })
   }
@@ -175,7 +173,7 @@ export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, 
         if (head < lastHead.current) lastHead.current = -1 // replayed: pass the points again
         path.fractions.forEach((f, i) => {
           if (f > lastHead.current && f <= head) {
-            rippleAt(sampleAt(path, f), COLORS[step.color].head, step.mirror === true)
+            rippleAt(sampleAt(path, f), rippleColor(style, step.color, i), step.mirror === true)
             onPoint.current(step.points[i])
           }
         })
@@ -183,20 +181,30 @@ export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, 
         showGlow(step.id, head)
         showAura(null)
         const jitter = reducedMotion ? 0 : 1
-        placeParticles((i) => {
-          const f = head - i * TRAIL_SPACING
-          if (f < 0) return null
-          const p = sampleAt(path, f)
-          const wobble = Math.sin(time * 6 + i * 0.9) * jitter * (i / PARTICLES) * 2.2
-          return { x: p.x + wobble, y: p.y + wobble * 0.4 }
-        }, step.color, step.mirror === true)
+        placeParticles(
+          (i) => {
+            const f = head - i * TRAIL_SPACING * motion.spacing
+            if (f < 0) return null
+            const p = sampleAt(path, f)
+            const wobble = Math.sin(time * 6 + i * 0.9) * jitter * (i / PARTICLES) * motion.wobble
+            const across = helixOffset(style, i, time * jitter)
+            if (across === 0) return { x: p.x + wobble, y: p.y + wobble * 0.4 }
+            // Wudang: two strands wind round the path, across its direction of travel
+            const q = sampleAt(path, f + 0.004)
+            const len = Math.hypot(q.x - p.x, q.y - p.y) || 1
+            return { x: p.x - ((q.y - p.y) / len) * across, y: p.y + ((q.x - p.x) / len) * across }
+          },
+          step.color,
+          step.mirror === true,
+          time,
+        )
         return
       }
 
       const center = pointIn(step.points[0], view)
       showGlow(null, 0)
       if (isNewSegment) {
-        ripple(center, COLORS[step.color].head)
+        ripple(center, rippleColor(style, step.color, sample.segmentIndex))
         onPoint.current(step.points[0])
       }
       if (step.aura) {
@@ -208,7 +216,7 @@ export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, 
         placeParticles((i) => {
           const a = (i / PARTICLES) * Math.PI * 2 + time * (reducedMotion ? 0 : 0.25)
           return { x: center.x + Math.cos(a) * radius * 0.82, y: center.y + Math.sin(a) * radius * 0.82 }
-        }, step.color)
+        }, step.color, false, time)
         return
       }
       showAura(null)
@@ -217,7 +225,7 @@ export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, 
           const trail = (SWIRL_TRAIL_TURNS / (2 * swirlTurns)) * (i / 14)
           const o = swirlOffset(sample.progress - trail, SWIRL_RADIUS, swirlTurns)
           return i > 14 ? null : { x: center.x + o.x, y: center.y + o.y }
-        }, step.color)
+        }, step.color, false, time)
         return
       }
       // stationary focus (prepare / close): a slow, breathing orbit around the point
@@ -226,7 +234,7 @@ export function FlowLayer({ routine, swirlTurns, reducedMotion, onPointReached, 
         const a = time * (reducedMotion ? 0 : 0.6) + (i / PARTICLES) * Math.PI * 2
         const r = ORBIT_RADIUS * (0.75 + 0.25 * Math.sin(time * 1.2))
         return { x: center.x + Math.cos(a) * r, y: center.y + Math.sin(a) * r * 0.6 }
-      }, step.color)
+      }, step.color, false, time)
     },
   }))
 

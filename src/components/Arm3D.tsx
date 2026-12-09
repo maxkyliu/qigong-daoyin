@@ -7,27 +7,21 @@ import {
   LatheGeometry,
   Mesh,
   MeshBasicMaterial,
-  PerspectiveCamera,
   Quaternion,
-  Scene,
   SphereGeometry,
   TubeGeometry,
   Vector2,
   Vector3,
-  WebGLRenderer,
-  type BufferGeometry,
   type Material,
 } from 'three'
 import { armPoint3D } from '../data/arm3d'
 import { armPath, SWORDS, type Sword } from '../data/liumai'
-import { ellipsoid, glassMaterial, limb, v3 } from './three3d'
+import { createStage, ellipsoid, glassMaterial, limb, v3 } from './three3d'
 
 const SCALE = 0.01
 /** Turn about the arm rather than the body's midline, so the arm stays in view. */
 const PIVOT_X = 90
 const TURN_SPEED = 0.3
-const DRAG_SPEED = 0.012
-const RESUME_AFTER_MS = 2500
 const RAY_LENGTH = 46
 
 interface Arm3DProps {
@@ -156,66 +150,13 @@ interface ArmScene {
 }
 
 function buildScene(canvas: HTMLCanvasElement, reducedMotion: boolean): ArmScene {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-  const scene = new Scene()
-  const camera = new PerspectiveCamera(30, 1, 0.1, 100)
-  camera.position.set(0, -0.1, 12)
-
-  const turn = new Group()
-  scene.add(turn)
+  const stage = createStage(canvas, { reducedMotion, cameraY: -0.1, distance: 12, fitWidth: 7, turnSpeed: TURN_SPEED })
   const root = new Group()
   root.scale.setScalar(SCALE)
   root.position.x = -PIVOT_X * SCALE
-  turn.add(root)
+  stage.turn.add(root)
   root.add(buildArm(glassMaterial('#262c52', '#8c9bff')))
   const channels = new Map(SWORDS.map((s) => [s.id, buildChannel(s, root)]))
-
-  let angle = 0
-  let lastDragAt = -Infinity
-  let dragX: number | null = null
-  const onDown = (e: PointerEvent): void => {
-    dragX = e.clientX
-    canvas.setPointerCapture(e.pointerId)
-  }
-  const onMove = (e: PointerEvent): void => {
-    if (dragX === null) return
-    angle += (e.clientX - dragX) * DRAG_SPEED
-    dragX = e.clientX
-    lastDragAt = performance.now()
-  }
-  const onUp = (): void => {
-    dragX = null
-    lastDragAt = performance.now()
-  }
-  canvas.addEventListener('pointerdown', onDown)
-  canvas.addEventListener('pointermove', onMove)
-  canvas.addEventListener('pointerup', onUp)
-  canvas.addEventListener('pointercancel', onUp)
-
-  const resize = (): void => {
-    const { clientWidth: w, clientHeight: h } = canvas
-    if (!w || !h) return
-    renderer.setSize(w, h, false)
-    camera.aspect = w / h
-    camera.position.z = Math.max(12, 7 / camera.aspect)
-    camera.updateProjectionMatrix()
-  }
-  const observer = new ResizeObserver(resize)
-  observer.observe(canvas)
-  resize()
-
-  let frame = 0
-  let last = performance.now()
-  const loop = (now: number): void => {
-    const dt = Math.min(0.1, (now - last) / 1000)
-    last = now
-    if (!reducedMotion && dragX === null && now - lastDragAt > RESUME_AFTER_MS) angle += TURN_SPEED * dt
-    turn.rotation.y = angle
-    renderer.render(scene, camera)
-    frame = requestAnimationFrame(loop)
-  }
-  frame = requestAnimationFrame(loop)
 
   return {
     select(swordId) {
@@ -227,26 +168,11 @@ function buildScene(canvas: HTMLCanvasElement, reducedMotion: boolean): ArmScene
         c.ray.visible = isOn
       })
     },
-    dispose() {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-      canvas.removeEventListener('pointerdown', onDown)
-      canvas.removeEventListener('pointermove', onMove)
-      canvas.removeEventListener('pointerup', onUp)
-      canvas.removeEventListener('pointercancel', onUp)
-      scene.traverse((o) => {
-        const mesh = o as Mesh
-        if (mesh.geometry) (mesh.geometry as BufferGeometry).dispose()
-        const m = mesh.material as Material | Material[] | undefined
-        if (Array.isArray(m)) m.forEach((x) => x.dispose())
-        else m?.dispose()
-      })
-      renderer.dispose()
-    },
+    dispose: stage.dispose,
   }
 }
 
-/** Spec §5.3: the arm and hand in 3D; the selected channel glows, yin on the palm side, yang on the back. */
+/** Spec §8.3: the arm and hand in 3D; the selected channel glows, yin on the palm side, yang on the back. */
 export default function Arm3D({ selectedId, reducedMotion, onUnsupported }: Arm3DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const armScene = useRef<ArmScene | null>(null)

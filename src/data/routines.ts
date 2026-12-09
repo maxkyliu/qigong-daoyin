@@ -1,8 +1,11 @@
+import { isCardRoutineId } from './meridianBreath'
+import { isSoundRoutineId } from './sixSounds'
+import { WARMUP_ROUTINE_ID } from './yijinjing'
 import type { BreathRatio, Routine } from '../engine/types'
 import { BA_MAI_STAGES } from './routines-bamai'
 import { LIU_MAI_ROUTINES } from './liumai'
 
-/** 小周天 — Microcosmic Orbit (全真道龍門宗功法, spec §2.2 and §5.1). */
+/** 小周天 — Microcosmic Orbit (全真道龍門宗功法, spec §3.2 and §8.1). */
 export const XIAO_ZHOU_TIAN: Routine = {
   id: 'xiaozhoutian',
   titleKey: 'routine.xzt.title',
@@ -79,8 +82,13 @@ const ROUTINE_BY_ID: ReadonlyMap<string, Routine> = new Map(ROUTINES.map((r) => 
 export const BAMAI_FLOW_ID = 'bamai-flow'
 
 /** Title of a recorded routine, or null for ids the app no longer knows. */
-export const routineTitleKey = (id: string | undefined): string | null =>
-  id === BAMAI_FLOW_ID ? 'routine.bamaiFlow.title' : ((id && ROUTINE_BY_ID.get(id)?.titleKey) ?? null)
+export const routineTitleKey = (id: string | undefined): string | null => {
+  if (id === BAMAI_FLOW_ID) return 'routine.bamaiFlow.title'
+  if (isCardRoutineId(id)) return 'mer.card.title'
+  if (isSoundRoutineId(id)) return 'sounds.title'
+  if (id === WARMUP_ROUTINE_ID) return 'warmup.title'
+  return (id && ROUTINE_BY_ID.get(id)?.titleKey) ?? null
+}
 
 export const findRoutine = (id: string | undefined): Routine => (id && ROUTINE_BY_ID.get(id)) || XIAO_ZHOU_TIAN
 

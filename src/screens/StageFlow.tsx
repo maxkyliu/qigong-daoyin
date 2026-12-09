@@ -17,7 +17,7 @@ interface StageFlowProps {
 }
 
 /**
- * Spec §5.2: the four 八脈 stages as one guided practice. The opening preparation
+ * Spec §8.2: the four 八脈 stages as one guided practice. The opening preparation
  * plays once, the closing once at the end; between stages a short transition card
  * names the next stage while the view settles into its new framing.
  */

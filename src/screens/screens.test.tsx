@@ -19,7 +19,7 @@ const renderIn = (ui: ReactElement, lang: Lang = 'zh-Hant') => render(<I18nProvi
 describe('Home', () => {
   test('navigates to practice and learn, shows last session', () => {
     const go = vi.fn()
-    renderIn(<Home go={go} history={[{ endedAt: '2026-12-06T10:00:00Z', cycles: 9, feelings: [] }]} />, 'en')
+    renderIn(<Home go={go} style="classic" history={[{ endedAt: '2026-12-06T10:00:00Z', cycles: 9, feelings: [] }]} />, 'en')
     fireEvent.click(screen.getByRole('button', { name: 'Start practice' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Learn the steps' })[0])
     fireEvent.click(screen.getByRole('button', { name: /Legs and Yongquan/ }))
@@ -39,7 +39,7 @@ describe('Home practice history', () => {
       { endedAt: '2026-12-06T10:00:00Z', routineId: 'bamai2', cycles: 6, feelings: [] },
       { endedAt: '2026-12-07T10:00:00Z', routineId: 'bamai3', cycles: 4, feelings: [] },
     ]
-    renderIn(<Home go={vi.fn()} history={history} />)
+    renderIn(<Home go={vi.fn()} style="classic" history={history} />)
     expect(screen.getByText(/上次練習：.*八脈三・下肢湧泉・4 周/)).toBeInTheDocument()
     expect(screen.getByTitle('已完成 2 次')).toHaveTextContent('✓ 2')
     expect(screen.getByTitle('已完成 1 次')).toHaveTextContent('✓ 1')
@@ -89,7 +89,7 @@ describe('SelfCheck', () => {
 describe('SettingsScreen', () => {
   test('presets, steppers and toggles produce validated settings', () => {
     const onChange = vi.fn()
-    renderIn(<SettingsScreen settings={DEFAULT_SETTINGS} onChange={onChange} onBack={vi.fn()} />, 'en')
+    renderIn(<SettingsScreen settings={DEFAULT_SETTINGS} onChange={onChange} onStyles={vi.fn()} onBack={vi.fn()} />, 'en')
     fireEvent.click(screen.getByRole('button', { name: 'Standard 4-2-6' }))
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ ratio: { inhale: 4, hold: 2, exhale: 6 } }))
 
@@ -103,7 +103,7 @@ describe('SettingsScreen', () => {
 
   test('百會 circles can be set to 3, 6 or 9', () => {
     const onChange = vi.fn()
-    renderIn(<SettingsScreen settings={DEFAULT_SETTINGS} onChange={onChange} onBack={vi.fn()} />, 'en')
+    renderIn(<SettingsScreen settings={DEFAULT_SETTINGS} onChange={onChange} onStyles={vi.fn()} onBack={vi.fn()} />, 'en')
     const group = screen.getByRole('radiogroup', { name: 'Baihui circles (each way)' })
     expect(within(group).getByRole('radio', { name: '3' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(within(group).getByRole('radio', { name: '9' }))
@@ -112,7 +112,7 @@ describe('SettingsScreen', () => {
 
   test('with voice on in Chinese, the voice can switch between Cantonese and Mandarin', () => {
     const onChange = vi.fn()
-    renderIn(<SettingsScreen settings={{ ...DEFAULT_SETTINGS, voice: true }} onChange={onChange} onBack={vi.fn()} />)
+    renderIn(<SettingsScreen settings={{ ...DEFAULT_SETTINGS, voice: true }} onChange={onChange} onStyles={vi.fn()} onBack={vi.fn()} />)
     expect(screen.getByRole('radio', { name: '粵語（廣東話）' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(screen.getByRole('radio', { name: '國語' }))
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ chineseVoice: 'cmn' }))

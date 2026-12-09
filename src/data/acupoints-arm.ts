@@ -1,7 +1,7 @@
 import type { Acupoint, Bilingual } from './acupoints'
 
 /*
- * Points of the six hand channels (手三陰・手三陽, spec §1.4) on the arm figure:
+ * Points of the six hand channels (手三陰・手三陽, spec §2) on the arm figure:
  * the left half of the upper body seen from the front: head, chest, shoulder and
  * the whole arm hanging with the palm forward (thumb on the right, fingers down).
  * Yang channels run on the back of the arm and are drawn dashed; their points are
@@ -78,7 +78,7 @@ export const FINGERTIP_POINTS: readonly Acupoint[] = [
   }),
 ]
 
-/** Key points along the six channels (spec §1.4 關鍵穴位). */
+/** Key points along the six channels (spec §2 關鍵穴位). */
 const KEY_POINTS: readonly Acupoint[] = [
   // 手太陰肺經
   point({

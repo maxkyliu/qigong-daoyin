@@ -1,13 +1,15 @@
 import type { Bilingual } from './acupoints'
 import { SWORDS } from './liumai'
+import { findMeridian } from './meridians'
 
 /*
  * 經脈穴位總表 — every pathway the app animates, with its route and key points.
- * 任督 routes follow spec §2.1, the six hand channels §1.4; the six extra vessels
+ * 任督 routes follow spec §3.1, the six hand channels §2; the six extra vessels
  * use the standard textbook description (the spec gives only the practice routes).
+ * Nerves, functions and the key points of 帶・衝・腎 follow the master table (§7).
  */
 
-export type AtlasGroup = 'renDu' | 'extra' | 'hand'
+export type AtlasGroup = 'renDu' | 'extra' | 'hand' | 'leg'
 
 export interface AtlasChannel {
   readonly id: string
@@ -20,13 +22,17 @@ export interface AtlasChannel {
   readonly pointIds: readonly string[]
   /** 八脈交會穴: the limb point that opens this extra vessel. */
   readonly confluent?: Bilingual
+  /** 現代神經解剖對應 (master table, §7). */
+  readonly nerve?: Bilingual
+  /** 氣功導引預期效益: the traditional functions the master table lists (§7). */
+  readonly benefit?: Bilingual
   /** How the app's animation draws this vessel, when it borrows nearby points. */
   readonly note?: Bilingual
   /** Where to see it animated: a practice routine or a 六脈神劍 sword. */
   readonly link: { readonly route: 'practice' | 'liumai'; readonly arg: string }
 }
 
-export const ATLAS_GROUPS: readonly AtlasGroup[] = ['renDu', 'extra', 'hand']
+export const ATLAS_GROUPS: readonly AtlasGroup[] = ['renDu', 'extra', 'hand', 'leg']
 
 const b = (zh: string, en: string): Bilingual => ({ zh, en })
 
@@ -42,6 +48,8 @@ const REN_DU: readonly AtlasChannel[] = [
     ),
     pointIds: ['weilu', 'mingmen', 'jiaji', 'dazhui', 'fengfu', 'yuzhen', 'baihui', 'yintang', 'shuigou'],
     confluent: b('後溪（SI3）', 'Houxi (SI3)'),
+    nerve: b('脊神經後支、中樞神經系統', 'Posterior branches of the spinal nerves; the central nervous system'),
+    benefit: b('總督全身陽氣、升舉陽氣、安神醒腦', 'Governs the body’s yang and lifts it; calms the spirit and clears the head'),
     link: { route: 'practice', arg: 'xiaozhoutian' },
   },
   {
@@ -55,6 +63,8 @@ const REN_DU: readonly AtlasChannel[] = [
     ),
     pointIds: ['huiyin', 'guanyuan', 'qihai', 'shenque', 'zhongwan', 'danzhong', 'tiantu', 'lianquan', 'chengjiang'],
     confluent: b('列缺（LU7）', 'Lieque (LU7)'),
+    nerve: b('肋間神經前皮支、腹壁神經叢、自律神經叢', 'Anterior cutaneous branches of the intercostal nerves, abdominal wall plexus, autonomic plexuses'),
+    benefit: b('主導全身陰血、寬胸理氣、培元固本、調節自律神經', 'Governs yin and blood, opens the chest, strengthens the root, steadies the autonomic nervous system'),
     link: { route: 'practice', arg: 'xiaozhoutian' },
   },
 ]
@@ -69,8 +79,10 @@ const EXTRA: readonly AtlasChannel[] = [
       '起於胞中，下出會陰，與足少陰腎經並行，夾臍上行至胸中而散，再上行至咽喉，環繞口唇。',
       'Starts in the lower abdomen, emerges at the perineum, rises alongside the kidney channel beside the navel and disperses in the chest, then continues to the throat and around the lips.',
     ),
-    pointIds: ['huiyin', 'dantian', 'shenque', 'jianggong', 'tiantu'],
+    pointIds: ['huiyin', 'henggu', 'qixue', 'yinjiao', 'youmen'],
     confluent: b('公孫（SP4）', 'Gongsun (SP4)'),
+    nerve: b('髂腹下神經、腰骶神經叢、交感神經幹', 'Iliohypogastric nerve, lumbosacral plexus, sympathetic trunk'),
+    benefit: b('調理氣血、調節月經與生殖機能、貫通上下氣機', 'Regulates qi and blood, menstruation and reproduction; links the upper and lower body'),
     note: b('八脈四的「全脈點亮」以會陰經丹田、神闕至絳宮與天突的中軸示意。', 'Stage 4 draws it as the central axis from Huiyin through the Dantian and navel to the heart region and Tiantu.'),
     link: { route: 'practice', arg: 'bamai4' },
   },
@@ -79,9 +91,15 @@ const EXTRA: readonly AtlasChannel[] = [
     group: 'extra',
     name: b('帶脈', 'Dai vessel (Belt)'),
     alias: b('約束諸經', 'Binds the vertical channels'),
-    route: b('起於季脅，橫行繞腰腹一周，如束帶，約束縱行的各條經脈。', 'Starts below the ribs and circles the waist like a belt, binding the channels that run up and down.'),
-    pointIds: ['daimai', 'shenque', 'shenshu'],
+    route: b(
+      '起於季脅，斜向下行，橫行繞腰腹一周，如束帶，約束縱行的各條經脈，交會於足少陽膽經。',
+      'Starts below the ribs, slants down and circles the waist like a belt, binding the channels that run up and down; it meets the gallbladder channel.',
+    ),
+    pointIds: ['daimai', 'wushu', 'weidao'],
     confluent: b('足臨泣（GB41）', 'Zulinqi (GB41)'),
+    nerve: b('腰神經後支、前外側腹壁神經', 'Posterior branches of the lumbar nerves; nerves of the front and side abdominal wall'),
+    benefit: b('約束諸經、固攝下焦、協調軀幹旋轉與氣血運行', 'Binds the channels, secures the lower burner, coordinates turning of the trunk'),
+    note: b('八脈二的環腰路線經帶脈穴、神闕與腎俞示意。', 'Stage 2 draws the belt through Daimai, the navel and Shenshu.'),
     link: { route: 'practice', arg: 'bamai2' },
   },
   {
@@ -138,6 +156,16 @@ const EXTRA: readonly AtlasChannel[] = [
   },
 ]
 
+/** Master-table functions of the six hand channels; their nerves come from the swords. */
+const HAND_BENEFIT: Readonly<Record<string, Bilingual>> = {
+  shaoshang: b('宣肺平喘、寬胸利咽、舒緩呼吸道緊張與手臂麻木', 'Eases the lungs and breathing, opens the chest and throat, relieves arm numbness'),
+  shangyang: b('清熱瀉火、通絡止痛、舒緩頭痛牙痛與調節腸胃', 'Clears heat, frees the channel, eases headache and toothache, settles the gut'),
+  zhongchong: b('寧心安神、開竅蘇厥、調節心率與舒緩壓力焦慮', 'Calms the heart and mind, revives, steadies the heart rate, eases stress'),
+  guanchong: b('瀉熱開竅、解表通絡、舒緩頭痛耳鳴與通暢氣機', 'Clears heat, frees the channel, eases headache and ringing ears'),
+  shaochong: b('寧心安神、清心瀉火、改善心悸、失眠與手心發熱', 'Calms the heart; helps with palpitations, poor sleep and hot palms'),
+  shaoze: b('溫通經絡、解表散寒、舒緩頸項僵硬與肩背痠痛', 'Warms the channel, dispels cold, eases a stiff neck and aching shoulders'),
+}
+
 const HAND: readonly AtlasChannel[] = SWORDS.map((s) => ({
   id: s.id,
   group: 'hand',
@@ -145,7 +173,26 @@ const HAND: readonly AtlasChannel[] = SWORDS.map((s) => ({
   alias: s.name,
   route: s.route,
   pointIds: s.keyPoints,
+  nerve: s.nerve,
+  benefit: HAND_BENEFIT[s.id],
   link: { route: 'liumai', arg: s.id },
 }))
 
-export const ATLAS: readonly AtlasChannel[] = [...REN_DU, ...EXTRA, ...HAND]
+const KIDNEY = findMeridian('KI')
+
+const LEG: readonly AtlasChannel[] = [
+  {
+    id: 'kidney',
+    group: 'leg',
+    name: b('足少陰腎經', 'Foot Shaoyin Kidney channel'),
+    alias: b('湧泉接地', 'Yongquan grounding'),
+    route: KIDNEY.route,
+    pointIds: KIDNEY.pointIds,
+    nerve: b('脛神經、腰骶神經叢', 'Tibial nerve, lumbosacral plexus'),
+    benefit: b('滋陰降火、引火歸元、改善失眠與下肢循環', 'Nourishes yin, draws heat down, helps sleep and circulation in the legs'),
+    note: b('八脈三以湧泉作下肢接地的終點。', 'Stage 3 ends its leg circuit at Yongquan to ground the breath.'),
+    link: { route: 'practice', arg: 'bamai3' },
+  },
+]
+
+export const ATLAS: readonly AtlasChannel[] = [...REN_DU, ...EXTRA, ...HAND, ...LEG]

@@ -10,6 +10,8 @@ import { LIMITS, parseSettings, type ChineseVoice, type Settings } from '../lib/
 interface SettingsScreenProps {
   settings: Settings
   onChange: (s: Settings) => void
+  /** Opens the 門派 style picker. */
+  onStyles: () => void
   onBack: () => void
 }
 
@@ -17,7 +19,7 @@ type ToggleKey = 'sound' | 'voice' | 'vibration'
 const TOGGLES: readonly ToggleKey[] = ['sound', 'voice', 'vibration']
 const CHINESE_VOICES: readonly ChineseVoice[] = ['yue', 'cmn']
 
-export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenProps) {
+export function SettingsScreen({ settings, onChange, onStyles, onBack }: SettingsScreenProps) {
   const { t } = useI18n()
   // every change passes through the same validator used for stored data
   const update = (patch: Partial<Settings>): void => onChange(parseSettings({ ...settings, ...patch }))
@@ -98,6 +100,16 @@ export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenPro
           ))}
         </div>
         <p className="muted small">{t('settings.swirlHint')}</p>
+      </section>
+
+      <section className="settings-group">
+        <h2>{t('settings.style')}</h2>
+        <p className="settings-style">
+          <span>{t(`style.${settings.style}.name`)}</span>
+          <button type="button" className="btn btn--small" onClick={onStyles}>
+            {t('settings.style.open')}
+          </button>
+        </p>
       </section>
 
       <section className="settings-group">

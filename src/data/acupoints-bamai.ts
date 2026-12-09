@@ -1,7 +1,7 @@
 import type { Acupoint } from './acupoints'
 
 /**
- * Points used by 開通八脈法 (spec §3.1 and §5.2), placed on the front-view figure.
+ * Points used by 開通八脈法 (spec §4.1 and §8.2), placed on the front-view figure.
  * Bilateral points are given for one side only; the flow layer mirrors them.
  * Several are the confluent points of the extraordinary vessels:
  * 外關 (陽維), 內關 (陰維), 申脈 (陽蹻), 照海 (陰蹻).
