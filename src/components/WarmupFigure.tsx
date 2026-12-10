@@ -1,4 +1,4 @@
-import type { WarmupMove } from '../data/yijinjing'
+import { WARMUP, type WarmupMove } from '../data/yijinjing'
 import type { HalfBreath } from '../lib/breathRun'
 import { alongSpine, figurePose, FIGURE_H, FIGURE_W, GROUND_Y, type Pt } from '../lib/warmupPose'
 
@@ -6,6 +6,8 @@ interface WarmupFigureProps {
   move: WarmupMove['id']
   /** 0 (ready) … 1 (full move). */
   amount: number
+  /** How far in the arms are, trailing the body a little; defaults to `amount`. */
+  arms?: number
   side?: 1 | -1
   /** While a breath runs: the light climbs the spine on the inhale and sinks on the exhale. */
   breath?: HalfBreath
@@ -20,8 +22,10 @@ const line = (a: Pt, b: Pt): { x1: number; y1: number; x2: number; y2: number } 
 const path = (pts: readonly Pt[]): string => pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')
 
 /** Spec §6.2: a figure doing each 易筋經 move, eased in and out with the breath. */
-export function WarmupFigure({ move, amount, side = 1, breath, progress = 0, label, className }: WarmupFigureProps) {
-  const pose = figurePose(move, amount, side)
+export function WarmupFigure({ move, amount, arms, side = 1, breath, progress = 0, label, className }: WarmupFigureProps) {
+  // each move goes in on one breath and back on the other, so the lungs fill with the move or against it
+  const goesInOnInhale = WARMUP.find((m) => m.id === move)?.into === 'inhale'
+  const pose = figurePose(move, amount, side, { arms, fullness: goesInOnInhale ? amount : 1 - amount })
   const arm = (i: 0 | 1) => (
     <g key={i} className={pose.isBehind[i] ? 'wu-fig__limb is-behind' : 'wu-fig__limb'}>
       <line {...line(pose.shoulders[i], pose.elbows[i])} />

@@ -7,6 +7,7 @@ import { WARMUP, WARMUP_BEATS, WARMUP_TOTAL, warmupAt, type WarmupMove } from '.
 import { useSessionClock } from '../hooks/useSessionClock'
 import { useI18n } from '../i18n/I18nProvider'
 import { chime, keepAwake, prefersReducedMotion, speak, unlockAudio, vibrate } from '../lib/device'
+import { trail } from '../lib/warmupPose'
 import type { Settings } from '../lib/settings'
 
 interface WarmupProps {
@@ -21,22 +22,34 @@ interface WarmupProps {
 /** Seconds for one in-and-out of the looping preview before the session starts. */
 const PREVIEW_CYCLE = 6
 
+interface Motion {
+  readonly amount: number
+  /** The arms, trailing the body a little. */
+  readonly arms: number
+}
+
+const HELD: Motion = { amount: 1, arms: 1 }
+
 /** Before starting, the chosen move eases in and out on a loop (held at its full pose for reduced motion). */
-function usePreviewAmount(isOn: boolean, reducedMotion: boolean): number {
-  const [amount, setAmount] = useState(reducedMotion ? 1 : 0)
+function usePreviewMotion(isOn: boolean, reducedMotion: boolean): Motion {
+  const [motion, setMotion] = useState<Motion>(reducedMotion ? HELD : { amount: 0, arms: 0 })
   useEffect(() => {
     if (!isOn || reducedMotion || typeof requestAnimationFrame !== 'function') return
     let frame = 0
     const t0 = performance.now()
+    let last = t0
     const tick = (now: number): void => {
       const phase = (((now - t0) / 1000) % PREVIEW_CYCLE) / PREVIEW_CYCLE
-      setAmount(0.5 - 0.5 * Math.cos(phase * 2 * Math.PI))
+      const amount = 0.5 - 0.5 * Math.cos(phase * 2 * Math.PI)
+      const dt = (now - last) / 1000
+      last = now
+      setMotion((m) => ({ amount, arms: trail(m.arms, amount, dt) }))
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [isOn, reducedMotion])
-  return reducedMotion ? 1 : amount
+  return reducedMotion ? HELD : motion
 }
 
 interface MoveListProps {
@@ -82,20 +95,23 @@ export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
   const reducedMotion = useMemo(() => prefersReducedMotion(), [])
   const [beatIndex, setBeatIndex] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(WARMUP_BEATS[0].secs)
-  const [live, setLive] = useState({ amount: 0, progress: 0 })
+  const [live, setLive] = useState({ amount: 0, arms: 0, progress: 0 })
+  const lastFrame = useRef(0)
   const [previewId, setPreviewId] = useState<WarmupMove['id']>(WARMUP[0].id)
 
   const onFrame = useCallback((time: number) => {
     const m = warmupAt(time)
     setBeatIndex(m.beatIndex)
     setSecondsLeft(m.secondsLeft)
-    setLive({ amount: m.amount, progress: m.progress })
-  }, [])
+    const dt = time - lastFrame.current
+    lastFrame.current = time
+    setLive((l) => ({ amount: m.amount, arms: reducedMotion ? m.amount : trail(l.arms, m.amount, dt), progress: m.progress }))
+  }, [reducedMotion])
   const clock = useSessionClock(WARMUP_TOTAL, onFrame)
   const { status, reset } = clock
   const isActive = status === 'running' || status === 'paused'
   const beat = WARMUP_BEATS[beatIndex]
-  const previewAmount = usePreviewAmount(!isActive && status !== 'done', reducedMotion)
+  const previewMotion = usePreviewMotion(!isActive && status !== 'done', reducedMotion)
 
   // cues at each half of a repetition; the voice names each move as it starts
   useEffect(() => {
@@ -151,6 +167,7 @@ export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
           <WarmupFigure
             move={beat.move.id}
             amount={live.amount}
+            arms={live.arms}
             side={beat.side}
             breath={beat.breath}
             progress={live.progress}
@@ -158,7 +175,7 @@ export function Warmup({ settings, onFinish, onOrbit, onBack }: WarmupProps) {
             className="wu-fig--stage"
           />
         ) : (
-          <WarmupFigure move={previewMove.id} amount={previewAmount} label={pick(previewMove.name)} className="wu-fig--stage" />
+          <WarmupFigure move={previewMove.id} amount={previewMotion.amount} arms={previewMotion.arms} label={pick(previewMove.name)} className="wu-fig--stage" />
         )}
         {isActive && (
           <div className="breath-live warmup-live">

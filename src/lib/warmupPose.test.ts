@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { WARMUP } from '../data/yijinjing'
-import { alongSpine, figurePose, FIGURE_H, FIGURE_W, rollStage } from './warmupPose'
+import { alongSpine, ARM_LAG, figurePose, FIGURE_H, FIGURE_W, rollStage, settle, trail, type Pt } from './warmupPose'
 
 const CENTRE = FIGURE_W / 2
 
@@ -72,5 +72,50 @@ describe('易筋經 figure poses', () => {
     expect(alongSpine(spine, 0)).toEqual(spine[0])
     expect(alongSpine(spine, 1).y).toBeCloseTo(spine.at(-1)!.y)
     expect(alongSpine(spine, 0.5).y).toBeCloseTo((spine[0].y + spine.at(-1)!.y) / 2, 0)
+  })
+
+  describe('motion', () => {
+    const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
+
+    test('青龍探爪: the reaching arm sweeps up the side in an arc, staying long, not cutting across the body', () => {
+      const reach = (a: number) => {
+        const p = figurePose('tanZhao', a)
+        return { p, length: dist(p.shoulders[0], p.hands[0]) }
+      }
+      const [start, mid, end] = [reach(0), reach(0.5), reach(1)]
+      expect(mid.length).toBeGreaterThan(0.9 * Math.min(start.length, end.length))
+      // halfway, the hand is out beyond the shoulder, not tucked in by the chest
+      expect(mid.p.hands[0].x).toBeLessThan(mid.p.shoulders[0].x - 20)
+    })
+
+    test('arms that trail the body are behind it, and catch up', () => {
+      const body = figurePose('tuotian', 0.6)
+      const lagging = figurePose('tuotian', 0.6, 1, { arms: 0.4 })
+      expect(lagging.spine).toEqual(body.spine)
+      expect(lagging.hands[0].y).toBeGreaterThan(body.hands[0].y) // the hands not yet as high
+      let arms = 0
+      for (let i = 0; i < 60; i++) arms = trail(arms, 1, 1 / 60)
+      expect(arms).toBeGreaterThan(0.99) // within a second
+      expect(trail(0, 1, 1 / 60)).toBeCloseTo(1 - Math.exp(-1 / 60 / ARM_LAG))
+      expect(trail(0.2, 1, 3)).toBe(1) // after a pause or reset, no slow catch-up
+      expect(trail(0.2, 1, -1)).toBe(1)
+    })
+
+    test('the chest rises and the shoulders lift and widen as the lungs fill', () => {
+      const empty = figurePose('weituo', 0.5, 1, { fullness: 0 })
+      const full = figurePose('weituo', 0.5, 1, { fullness: 1 })
+      expect(full.shoulders[0].y).toBeLessThan(empty.shoulders[0].y)
+      expect(full.shoulders[1].x - full.shoulders[0].x).toBeGreaterThan(empty.shoulders[1].x - empty.shoulders[0].x)
+      expect(full.spine[0]).toEqual(empty.spine[0]) // the pelvis stays put
+    })
+
+    test('一團和氣 and 打躬勢 settle into the knees as they begin, then let it go', () => {
+      expect(settle(0)).toBe(0)
+      expect(settle(0.175)).toBeCloseTo(1)
+      expect(settle(0.35)).toBe(0)
+      const hipY = (move: 'heqi' | 'dagong', a: number) => figurePose(move, a).spine[0].y
+      expect(hipY('heqi', 0.17)).toBeGreaterThan(hipY('heqi', 0.35))
+      expect(hipY('dagong', 0.17)).toBeGreaterThan(hipY('dagong', 0))
+    })
   })
 })

@@ -113,11 +113,28 @@ const FRONT_MOVES: Readonly<Record<FrontMove, readonly [FrontSpec, FrontSpec]>> 
   ],
 }
 
+const deg = (v: Pt): number => (Math.atan2(v.y, v.x) * 180) / Math.PI
+const fromPolar = (angle: number, length: number): Pt => pt(Math.cos(rad(angle)) * length, Math.sin(rad(angle)) * length)
+/** The short way round from angle a to angle b, degrees. */
+const turnTo = (a: number, b: number): number => ((((b - a) % 360) + 540) % 360) - 180
+
+/**
+ * Blend two arm positions the way a limb moves: the upper arm swings about the shoulder and
+ * the elbow opens or closes, so the hand travels in an arc instead of a straight line through
+ * the body, and the arm keeps its length on the way.
+ */
 function mixArm(a: ArmSpec, b: ArmSpec, k: number): ArmSpec {
-  return { elbow: mixPt(a.elbow, b.elbow, k), hand: mixPt(a.hand, b.hand, k), behind: k < 0.5 ? a.behind : b.behind }
+  const fore = (s: ArmSpec): Pt => pt(s.hand.x - s.elbow.x, s.hand.y - s.elbow.y)
+  const [upperA, upperB] = [deg(a.elbow), deg(b.elbow)]
+  const [bendA, bendB] = [deg(fore(a)) - upperA, deg(fore(b)) - upperB]
+  const upper = upperA + turnTo(upperA, upperB) * k
+  const bend = bendA + turnTo(bendA, bendB) * k
+  const elbow = fromPolar(upper, mix(Math.hypot(a.elbow.x, a.elbow.y), Math.hypot(b.elbow.x, b.elbow.y), k))
+  const forearm = fromPolar(upper + bend, mix(Math.hypot(fore(a).x, fore(a).y), Math.hypot(fore(b).x, fore(b).y), k))
+  return { elbow, hand: add(elbow, forearm), behind: k < 0.5 ? a.behind : b.behind }
 }
 
-function mixFront(a: FrontSpec, b: FrontSpec, k: number): FrontSpec {
+function mixFront(a: FrontSpec, b: FrontSpec, k: number, armK: number): FrontSpec {
   return {
     lean: mix(a.lean, b.lean, k),
     twist: mix(a.twist, b.twist, k),
@@ -125,7 +142,7 @@ function mixFront(a: FrontSpec, b: FrontSpec, k: number): FrontSpec {
     kneeBend: mix(a.kneeBend, b.kneeBend, k),
     look: mix(a.look, b.look, k),
     turn: mix(a.turn, b.turn, k),
-    arms: [mixArm(a.arms[0], b.arms[0], k), mixArm(a.arms[1], b.arms[1], k)],
+    arms: [mixArm(a.arms[0], b.arms[0], armK), mixArm(a.arms[1], b.arms[1], armK)],
   }
 }
 
@@ -143,15 +160,20 @@ function legs(hipY: number, kneeBend: number): Pick<FigurePose, 'hips' | 'knees'
   return { hips, knees, feet }
 }
 
-function frontPose(s: FrontSpec): FigurePose {
+/** How far the chest rises and the shoulders lift and widen with full lungs. */
+const BREATH_STRETCH = 0.02
+const BREATH_LIFT = 2.5
+const BREATH_WIDEN = 1.5
+
+function frontPose(s: FrontSpec, fullness: number): FigurePose {
   const hipY = 170 + 14 * s.kneeBend
   const hip = pt(CENTRE_X, hipY)
-  const half = (TORSO / 2) * s.stretch
+  const half = (TORSO / 2) * (s.stretch + BREATH_STRETCH * fullness)
   // the bend shares itself along the spine, so the back curves rather than hinging
   const mid = add(hip, rot(pt(0, -half), s.lean / 2))
   const neck = add(mid, rot(pt(0, -half), s.lean))
-  const shoulderBase = add(neck, rot(pt(0, 8), s.lean))
-  const sw = SHOULDER_HALF * (1 - 0.45 * s.twist)
+  const shoulderBase = add(neck, rot(pt(0, 8 - BREATH_LIFT * fullness), s.lean))
+  const sw = (SHOULDER_HALF + BREATH_WIDEN * fullness) * (1 - 0.45 * s.twist)
   const shoulders = [add(shoulderBase, rot(pt(-sw, 0), s.lean)), add(shoulderBase, rot(pt(sw, 0), s.lean))] as const
   const arm = (i: 0 | 1, which: 'elbow' | 'hand'): Pt => {
     const out = i === 0 ? -1 : 1
@@ -179,6 +201,15 @@ export function rollStage(a: number, start: number, end: number): number {
   return easeInOut(Math.min(1, Math.max(0, (a - start) / (end - start))))
 }
 
+/**
+ * A brief settle into the knees at the start of a move (and as it lands back at the end):
+ * 0 at `a` = 0, a peak a little way in, gone by `until`.
+ */
+export function settle(a: number, until = 0.35): number {
+  return a >= until ? 0 : Math.sin((Math.PI * Math.max(0, a)) / until)
+}
+const SETTLE = 0.12
+
 /** Where the bow's three parts bend, degrees forward from upright at the full bow. */
 const BOW_LUMBAR = 45
 const BOW_THORACIC = 40
@@ -194,7 +225,8 @@ function bowPose(a: number): FigurePose {
   const neckAngle = thoracic + BOW_NECK * rollStage(a, 0, 0.4)
   const dir = (deg: number): Pt => pt(Math.sin(rad(deg)), -Math.cos(rad(deg)))
   const forward = (deg: number): Pt => pt(Math.cos(rad(deg)), Math.sin(rad(deg)))
-  const kneeBend = 0.3
+  // the knees soften as the body folds, with a small settle first
+  const kneeBend = 0.2 + 0.1 * a + SETTLE * settle(a)
   // the hips ease back to balance as the body folds
   const hip = pt(CENTRE_X - 10 * a, 172 + 6 * kneeBend)
   const p1 = add(hip, scale(dir(lumbar), 28))
@@ -222,13 +254,38 @@ function bowPose(a: number): FigurePose {
   }
 }
 
-/** The figure `amount` (0..1) of the way into `move`; `side` −1 mirrors turns and side bends. */
-export function figurePose(move: WarmupMove['id'], amount: number, side: 1 | -1 = 1): FigurePose {
-  const k = Math.min(1, Math.max(0, amount))
+export interface PoseMotion {
+  /** How far into the move the arms are: a little behind the body when they trail it. */
+  readonly arms?: number
+  /** 0 empty … 1 full lungs: the chest rises and the shoulders lift a little. */
+  readonly fullness?: number
+}
+
+const clamp01 = (x: number): number => Math.min(1, Math.max(0, x))
+
+/**
+ * The figure `amount` (0..1) of the way into `move`; `side` −1 mirrors turns and side bends.
+ * `motion` adds the arms trailing the body and the breath in the chest.
+ */
+export function figurePose(move: WarmupMove['id'], amount: number, side: 1 | -1 = 1, motion: PoseMotion = {}): FigurePose {
+  const k = clamp01(amount)
   if (move === 'dagong') return bowPose(k)
   const [from, to] = FRONT_MOVES[move]
-  const spec = mixFront(from, to, k)
-  return frontPose(side === 1 ? spec : mirrorFront(spec))
+  const spec = mixFront(from, to, k, clamp01(motion.arms ?? k))
+  const settled = move === 'heqi' ? { ...spec, kneeBend: spec.kneeBend + SETTLE * settle(k) } : spec
+  return frontPose(side === 1 ? settled : mirrorFront(settled), clamp01(motion.fullness ?? 0))
+}
+
+/** How long, in seconds, the arms take to catch up with the body (follow-through). */
+export const ARM_LAG = 0.18
+
+/**
+ * Ease `value` towards `target` over `dt` seconds, so a limb trails the motion that leads it.
+ * A jump in time (a reset, a pause, a new move) snaps straight to the target.
+ */
+export function trail(value: number, target: number, dt: number, lag = ARM_LAG): number {
+  if (!(dt > 0) || dt > 0.5) return target
+  return value + (target - value) * (1 - Math.exp(-dt / lag))
 }
 
 /** A point `along` (0..1) the spine polyline, pelvis to neck: where the breath's light is. */
