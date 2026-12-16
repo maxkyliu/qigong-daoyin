@@ -3155,37 +3155,51 @@ a {
 
 /* line-art style: plump white shapes, one bold ink outline, on a framed paper panel */
 .wu-fig {
-  --wu-ink: #1b1b1f;
-  --wu-paper: #fdfbf6;
+  --wu-ink: #1c1b1a;
+  --wu-paper: #f5eee0;
+  --wu-robe: rgba(28, 27, 26, 0.17);
+  --wu-trousers: rgba(28, 27, 26, 0.5);
+  --wu-seal: #b8321f;
   display: block;
   background: var(--wu-paper);
-  border: 3px solid var(--wu-ink);
-  border-radius: 6px;
+  border: 1px solid #c9b994;
+  border-radius: 4px;
 }
 
 .wu-fig--stage {
   width: min(78vw, 300px);
   height: auto;
   margin: 0 auto;
-  box-shadow: 0 0 0 4px var(--wu-paper), 0 0 0 6px var(--wu-ink);
+  /* a mounted scroll: a silk border round the painting */
+  box-shadow: 0 0 0 6px #e3d6b8, 0 0 0 7px #b9a678, 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 .wu-fig--thumb {
   width: 52px;
   height: 58px;
   flex: none;
-  border-width: 2px;
-  border-radius: 4px;
+  border-radius: 3px;
+}
+
+.wu-fig__paper {
+  fill: transparent;
+}
+
+.wu-fig__shadow {
+  fill: rgba(28, 27, 26, 0.16);
 }
 
 .wu-fig__ground {
+  fill: none;
   stroke: var(--wu-ink);
-  stroke-width: 2.5;
+  stroke-width: 3;
   stroke-linecap: round;
+  opacity: 0.8;
 }
 
 .wu-fig__ink path,
-.wu-fig__fill path {
+.wu-fig__fill path,
+.wu-fig__wash path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -3207,10 +3221,30 @@ a {
   fill: var(--wu-paper);
 }
 
+.wu-fig__part--robe .wu-fig__wash path {
+  stroke: var(--wu-robe);
+}
+
+.wu-fig__part--robe .wu-fig__wash circle {
+  fill: var(--wu-robe);
+}
+
+.wu-fig__part--trousers .wu-fig__wash path {
+  stroke: var(--wu-trousers);
+}
+
+.wu-fig__part--trousers .wu-fig__wash circle {
+  fill: var(--wu-trousers);
+}
+
+.wu-fig__hair circle {
+  fill: var(--wu-ink);
+}
+
 /* the spine drawn inside the body, where the breath's light runs */
 .wu-fig__spine {
   fill: none;
-  stroke: rgba(27, 27, 31, 0.22);
+  stroke: rgba(28, 27, 26, 0.2);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-dasharray: 2 5;
@@ -3220,11 +3254,31 @@ a {
   fill: var(--wu-ink);
 }
 
+.wu-fig__blush {
+  fill: rgba(226, 112, 102, 0.32);
+}
+
 .wu-fig__mouth {
   fill: none;
   stroke: var(--wu-ink);
   stroke-width: 2;
   stroke-linecap: round;
+}
+
+/* the painter's seal, in the corner of the large figure only */
+.wu-fig__seal rect {
+  fill: var(--wu-seal);
+  opacity: 0.88;
+}
+
+.wu-fig__seal text {
+  fill: var(--wu-paper);
+  font: 700 14px/1 'Noto Serif TC', 'Noto Serif CJK TC', serif;
+}
+
+.wu-fig--thumb .wu-fig__seal,
+.wu-fig--thumb .wu-fig__spine {
+  display: none;
 }
 
 .wu-fig__qi {
