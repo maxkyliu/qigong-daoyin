@@ -95,7 +95,7 @@ export function SettingsScreen({ settings, onChange, onStyles, onBack }: Setting
               className={settings.swirlCircles === n ? 'on' : ''}
               onClick={() => update({ swirlCircles: n })}
             >
-              {n}
+              {n === 0 ? t('settings.swirlOff') : n}
             </button>
           ))}
         </div>

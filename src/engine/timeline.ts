@@ -3,8 +3,8 @@ import type { BreathRatio, LoopBarSpec, Routine, RoutineStep, Timeline, Timeline
 /** Pace of one 百會 circle, slow enough to follow with the mind. */
 export const SECS_PER_CIRCLE = 1.2
 
-/** Circles each way for the 百會 swirl (spec §3.2: 3 / 6 / 9). */
-export const SWIRL_CIRCLE_OPTIONS = [3, 6, 9] as const
+/** Circles each way for the 百會 swirl (spec §3.2: 3 / 6 / 9); 0 turns the swirl off. */
+export const SWIRL_CIRCLE_OPTIONS = [0, 3, 6, 9] as const
 export type SwirlCircles = (typeof SWIRL_CIRCLE_OPTIONS)[number]
 
 export function stepDuration(step: RoutineStep, ratio: BreathRatio, swirlCircles: SwirlCircles = 3): number {
@@ -17,6 +17,8 @@ export function stepDuration(step: RoutineStep, ratio: BreathRatio, swirlCircles
     case 'exhale':
       return ratio.exhale
     case 'circle':
+      // the swirl follows the brief hold at 百會: no hold (e.g. 4-0-6) or "off" means no swirl
+      if (ratio.hold === 0) return 0
       // clockwise, then the same number counter-clockwise
       return Math.round(swirlCircles * 2 * SECS_PER_CIRCLE * 10) / 10
     default:

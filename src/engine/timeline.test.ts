@@ -35,19 +35,22 @@ describe('stepDuration', () => {
 })
 
 describe('百會 swirl', () => {
-  test('lasts 3 / 6 / 9 circles each way at 1.2 s a circle, whatever the hold', () => {
+  test('lasts 3 / 6 / 9 circles each way at 1.2 s a circle, whatever the hold length', () => {
     const swirl = step('s', 'circle')
-    const ratio = { inhale: 4, hold: 0, exhale: 6 }
+    const ratio = { inhale: 4, hold: 1, exhale: 6 }
     expect(stepDuration(swirl, ratio)).toBe(7.2)
     expect(stepDuration(swirl, ratio, 6)).toBe(14.4)
     expect(stepDuration(swirl, ratio, 9)).toBe(21.6)
   })
 
-  test('小周天 keeps the swirl even with no hold; the hold step drops out', () => {
+  test('with no hold (4-0-6) there is no swirl: the flow rises and goes straight down', () => {
     const tl = buildTimeline(XIAO_ZHOU_TIAN, { inhale: 4, hold: 0, exhale: 6 }, 1, 9)
-    const phases = tl.segments.map((s) => s.step.phase)
-    expect(phases).toEqual(['prepare', 'inhale', 'circle', 'exhale', 'close'])
-    expect(tl.segments[2].duration).toBe(21.6)
+    expect(tl.segments.map((s) => s.step.phase)).toEqual(['prepare', 'inhale', 'exhale', 'close'])
+  })
+
+  test('the swirl can be turned off even with a hold', () => {
+    const tl = buildTimeline(XIAO_ZHOU_TIAN, { inhale: 4, hold: 2, exhale: 6 }, 1, 0)
+    expect(tl.segments.map((s) => s.step.phase)).toEqual(['prepare', 'inhale', 'hold', 'exhale', 'close'])
   })
 
   test('with a hold, the brief hold comes before the swirl', () => {

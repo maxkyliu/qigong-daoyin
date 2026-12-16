@@ -101,13 +101,15 @@ describe('SettingsScreen', () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ voice: true }))
   })
 
-  test('百會 circles can be set to 3, 6 or 9', () => {
+  test('百會 circles can be set to off, 3, 6 or 9', () => {
     const onChange = vi.fn()
     renderIn(<SettingsScreen settings={DEFAULT_SETTINGS} onChange={onChange} onStyles={vi.fn()} onBack={vi.fn()} />, 'en')
     const group = screen.getByRole('radiogroup', { name: 'Baihui circles (each way)' })
     expect(within(group).getByRole('radio', { name: '3' })).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(within(group).getByRole('radio', { name: '9' }))
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ swirlCircles: 9 }))
+    fireEvent.click(within(group).getByRole('radio', { name: 'Off' }))
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ swirlCircles: 0 }))
   })
 
   test('with voice on in Chinese, the voice can switch between Cantonese and Mandarin', () => {
@@ -129,7 +131,7 @@ describe('Practice', () => {
     renderIn(
       <Practice
         routine={XIAO_ZHOU_TIAN}
-        settings={{ ...DEFAULT_SETTINGS, sound: false, vibration: false, lang: 'en' }}
+        settings={{ ...DEFAULT_SETTINGS, ratio: { inhale: 4, hold: 2, exhale: 6 }, sound: false, vibration: false, lang: 'en' }}
         onFinish={onFinish}
         onExit={onExit}
       />,
@@ -140,7 +142,9 @@ describe('Practice', () => {
     expect(screen.getByText('Inhale')).toBeInTheDocument()
     expect(screen.getByText('Cycle 1 / 9')).toBeInTheDocument()
 
-    act(() => vi.advanceTimersByTime(4_000)) // no hold in 4-0-6: straight into the Baihui swirl
+    act(() => vi.advanceTimersByTime(4_000)) // 4-2-6: the brief hold at Baihui
+    expect(screen.getByText('Hold')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(2_000)) // then the Baihui swirl
     expect(screen.getByText('Circle')).toBeInTheDocument()
     expect(screen.getByText(/at Baihui 3 times clockwise, then 3 times counter-clockwise/)).toBeInTheDocument()
     expect(screen.getByText('Clockwise 1/3')).toBeInTheDocument()
@@ -256,7 +260,7 @@ describe('Practice — 鵲橋 switch', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     act(() => vi.advanceTimersByTime(13_000)) // inhale
     expect(bridge()).not.toHaveClass('bridge--on')
-    act(() => vi.advanceTimersByTime(4_000 + 7_200 + 500)) // past the swirl, into the exhale
+    act(() => vi.advanceTimersByTime(4_000 + 500)) // 4-0-6 has no swirl: straight into the exhale
     expect(screen.getByText('Exhale')).toBeInTheDocument()
     expect(bridge()).toHaveClass('bridge--on')
     expect(screen.getByText('Tongue on palate · Magpie Bridge')).toBeInTheDocument()

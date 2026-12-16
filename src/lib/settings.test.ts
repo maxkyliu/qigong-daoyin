@@ -26,6 +26,7 @@ describe('parseSettings', () => {
   test('百會 circles: 3 by default, only 3 / 6 / 9 accepted', () => {
     expect(DEFAULT_SETTINGS.swirlCircles).toBe(3)
     expect(parseSettings({ swirlCircles: 9 }).swirlCircles).toBe(9)
+    expect(parseSettings({ swirlCircles: 0 }).swirlCircles).toBe(0)
     expect(parseSettings({ swirlCircles: 7 }).swirlCircles).toBe(3)
     expect(parseSettings({ swirlCircles: '6' }).swirlCircles).toBe(3)
   })
