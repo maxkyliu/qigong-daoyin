@@ -14,7 +14,8 @@ const TORSO = 74
 const SHOULDER_HALF = 26
 const HIP_HALF = 13
 const FOOT_HALF = 24
-const HEAD_R = 13
+/** A big round head, chubby line-art style, sitting low on the shoulders. */
+const HEAD_R = 22
 
 export interface Pt {
   readonly x: number
@@ -183,7 +184,7 @@ function frontPose(s: FrontSpec, fullness: number): FigurePose {
   return {
     view: 'front',
     spine: [hip, mid, neck],
-    head: add(neck, rot(pt(0, -(HEAD_R + 6)), s.lean * 1.2)),
+    head: add(neck, rot(pt(0, -(HEAD_R + 2)), s.lean * 1.2)),
     headR: HEAD_R,
     face: pt(6 * s.turn, 5 * s.look),
     shoulders,

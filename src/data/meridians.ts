@@ -208,8 +208,8 @@ export const MERIDIANS: readonly Meridian[] = [
     branch: b('丑時', 'Chou hour'),
     startHour: 1,
     route: b(
-      '起於大趾外側大敦，沿足背（太衝）上行過內踝前，沿小腿與大腿內側（陰包）上行，環繞陰部入小腹，上行至脅肋，止於乳下期門。',
-      'Starts at Dadun on the big toe, runs over the top of the foot (Taichong) in front of the inner ankle, up the inner calf and thigh (Yinbao), around the genitals into the lower abdomen and up to the ribs, ending at Qimen below the nipple.',
+      '起於大趾外側大敦，沿足背（太衝）上行過內踝前，沿小腿與大腿內側（陰包）上行，環繞陰部入小腹，上行至脅肋，體表止於乳下期門；內行支脈循喉嚨，連目系，出額，與督脈會於巔頂。',
+      'Starts at Dadun on the big toe, runs over the top of the foot (Taichong) in front of the inner ankle, up the inner calf and thigh (Yinbao), around the genitals into the lower abdomen and up to the ribs, where its surface course ends at Qimen below the nipple. An inner branch rises through the throat to the eyes and forehead and meets the Du channel at the crown.',
     ),
     pointIds: ['dadun', 'taichong', 'yinbao', 'qimen'],
     advice: b('肝臟解毒與氣血修復，切忌熬夜。', 'Traditionally the time the liver cleanses and restores the blood: don’t stay up.'),
